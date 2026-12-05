@@ -1,15 +1,13 @@
 ; Engine configuration file.
-; Godot 4 project placeholder — the presentation layer (scene tree, coin, cards,
-; HUD) is built in Phase 9. Phase 0 only establishes the project so the repo
-; layout matches the plan. Project name follows the GDD title.
-; Core library code lives outside this folder at ../src/RuleBreaker.Core and will
-; be referenced via a csproj shim in Phase 9.
+; Godot 4.2 (.NET / C#) presentation project — references ../src/RuleBreaker.Core
+; via RuleBreaker.Game.csproj.
 
 config_version=5
 
 [application]
 
 config/name="RuleBreaker: The Coin Paradox"
+run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.2", "C#", "Forward Plus")
 
 [display]
@@ -18,3 +16,7 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
+
+[dotnet]
+
+project/assembly_name="RuleBreaker.Game"
