@@ -1,0 +1,14 @@
+{
+  "levelId": 16,
+  "mode": "Classic",
+  "baseTimerSec": 5.4,
+  "script": [
+    { "atTurn": 1, "spawn": ["MOD_LIE_NEXT_TWO"], "note": "2-turn Lie window" },
+    { "atTurn": 2, "spawn": ["ACT_CLICK_ONCE"] },
+    { "atTurn": 3, "spawn": ["RST_NO_DRAGGING"], "note": "Inverted -> Swipe" },
+    { "atTurn": 4, "spawn": ["ACT_DOUBLE_CLICK_GOLD"] },
+    { "atTurn": 5, "spawn": ["TRG_SWIPE_STAR"], "screenText": "STAR" },
+    { "atTurn": 6, "spawn": ["ACT_SLOW_DRAG"] }
+  ],
+  "boss": null
+}

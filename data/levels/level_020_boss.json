@@ -1,0 +1,21 @@
+{
+  "levelId": 20,
+  "mode": "Classic",
+  "baseTimerSec": 5.0,
+  "script": [
+    { "atTurn": 1, "spawn": ["ACT_CLICK_THE_COIN"] },
+    { "atTurn": 2, "spawn": ["MOD_LIE_NEXT_TWO"] },
+    { "atTurn": 3, "spawn": ["RST_NO_HOLDING"] },
+    { "atTurn": 4, "spawn": ["ACT_SWIPE_ACROSS"] },
+    { "atTurn": 5, "spawn": ["MOD_IGNORE_NEXT"] },
+    { "atTurn": 6, "spawn": ["MOD_REVERSE_NEXT"], "note": "Cascading ignore voids Reverse" },
+    { "atTurn": 7, "spawn": ["TRG_HOLD_BLUE"], "screenText": "BLUE" },
+    { "atTurn": 8, "spawn": ["ACT_DOUBLE_CLICK_GOLD"] }
+  ],
+  "boss": {
+    "enabled": true,
+    "turnsPerTier": 10,
+    "startingSpeed": "Slow",
+    "title": "The Twin Paradox"
+  }
+}

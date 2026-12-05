@@ -1,0 +1,14 @@
+{
+  "levelId": 23,
+  "mode": "Classic",
+  "baseTimerSec": 5.0,
+  "script": [
+    { "atTurn": 1, "spawn": ["TRG_DOUBLE_SEVEN"], "screenText": "SEVEN" },
+    { "atTurn": 2, "spawn": ["MOD_IGNORE_NEXT"] },
+    { "atTurn": 3, "spawn": ["ACT_CLICK_TWICE"] },
+    { "atTurn": 4, "spawn": ["RST_NEVER_CLICK"], "durationTurns": 2 },
+    { "atTurn": 5, "spawn": ["ACT_DRAG_AND_RELEASE"] },
+    { "atTurn": 6, "spawn": ["ACT_HOLD_DOWN"] }
+  ],
+  "boss": null
+}

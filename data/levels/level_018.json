@@ -1,0 +1,14 @@
+{
+  "levelId": 18,
+  "mode": "Classic",
+  "baseTimerSec": 5.3,
+  "script": [
+    { "atTurn": 1, "spawn": ["TRG_CLICK_RATE"], "screenText": "RATED", "note": "Word trap: RATED != RATE" },
+    { "atTurn": 2, "spawn": ["MOD_IGNORE_NEXT_TWO"] },
+    { "atTurn": 3, "spawn": ["ACT_CLICK_IMMEDIATELY"], "note": "Voided" },
+    { "atTurn": 4, "spawn": ["RST_DO_NOT_PRESS"], "note": "Voided" },
+    { "atTurn": 5, "spawn": ["ACT_GRIP_COIN"] },
+    { "atTurn": 6, "spawn": ["ACT_DOUBLE_PRESS"] }
+  ],
+  "boss": null
+}

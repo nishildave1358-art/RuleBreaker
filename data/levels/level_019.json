@@ -1,0 +1,14 @@
+{
+  "levelId": 19,
+  "mode": "Classic",
+  "baseTimerSec": 5.2,
+  "script": [
+    { "atTurn": 1, "spawn": ["MOD_LIE_NEXT"] },
+    { "atTurn": 2, "spawn": ["MOD_REVERSE_NEXT"], "note": "Double inversion (Lie + Reverse = even parity)" },
+    { "atTurn": 3, "spawn": ["ACT_SWIPE_GOLD"] },
+    { "atTurn": 4, "spawn": ["RST_AVOID_CLICKING"], "durationTurns": 2 },
+    { "atTurn": 5, "spawn": ["ACT_KEEP_HOLDING"] },
+    { "atTurn": 6, "spawn": ["ACT_TAP_TWICE"] }
+  ],
+  "boss": null
+}

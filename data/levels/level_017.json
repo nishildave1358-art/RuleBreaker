@@ -1,0 +1,14 @@
+{
+  "levelId": 17,
+  "mode": "Classic",
+  "baseTimerSec": 5.4,
+  "script": [
+    { "atTurn": 1, "spawn": ["MOD_REVERSE_TWO"] },
+    { "atTurn": 2, "spawn": ["ACT_HOLD_COIN"] },
+    { "atTurn": 3, "spawn": ["RST_NEVER_CLICK"] },
+    { "atTurn": 4, "spawn": ["TRG_DOUBLE_SEVEN"], "screenText": "SEVEN" },
+    { "atTurn": 5, "spawn": ["ACT_FLICK_COIN"] },
+    { "atTurn": 6, "spawn": ["RST_DO_NOT_SWIPE"] }
+  ],
+  "boss": null
+}

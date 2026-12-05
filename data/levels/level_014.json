@@ -1,0 +1,14 @@
+{
+  "levelId": 14,
+  "mode": "Classic",
+  "baseTimerSec": 5.5,
+  "script": [
+    { "atTurn": 1, "spawn": ["MOD_IGNORE_NEXT"], "note": "Teach Ignore" },
+    { "atTurn": 2, "spawn": ["ACT_CLICK_AND_WAIT"], "note": "Voided by Ignore" },
+    { "atTurn": 3, "spawn": ["ACT_TAP_TWICE"] },
+    { "atTurn": 4, "spawn": ["RST_NOT_DOUBLE_TAP"] },
+    { "atTurn": 5, "spawn": ["ACT_DRAG_AND_RELEASE"] },
+    { "atTurn": 6, "spawn": ["ACT_HOLD_DOWN"] }
+  ],
+  "boss": null
+}

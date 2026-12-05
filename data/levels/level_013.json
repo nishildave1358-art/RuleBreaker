@@ -1,0 +1,14 @@
+{
+  "levelId": 13,
+  "mode": "Classic",
+  "baseTimerSec": 5.5,
+  "script": [
+    { "atTurn": 1, "spawn": ["ACT_DOUBLE_PRESS"] },
+    { "atTurn": 2, "spawn": ["TRG_CLICK_GOLD"], "screenText": "GOLD" },
+    { "atTurn": 3, "spawn": ["ACT_KEEP_HOLDING"] },
+    { "atTurn": 4, "spawn": ["RST_DO_NOT_PRESS"] },
+    { "atTurn": 5, "spawn": ["ACT_SWIPE_GOLD"] },
+    { "atTurn": 6, "spawn": ["TRG_HOLD_BLUE"], "screenText": "BLUE" }
+  ],
+  "boss": null
+}

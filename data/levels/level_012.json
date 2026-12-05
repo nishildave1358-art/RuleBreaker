@@ -1,0 +1,14 @@
+{
+  "levelId": 12,
+  "mode": "Classic",
+  "baseTimerSec": 5.6,
+  "script": [
+    { "atTurn": 1, "spawn": ["ACT_HOLD_GOLD"] },
+    { "atTurn": 2, "spawn": ["MOD_REVERSE_NEXT"] },
+    { "atTurn": 3, "spawn": ["RST_NO_HOLDING"], "note": "Reversed Restriction -> Hold" },
+    { "atTurn": 4, "spawn": ["ACT_SWIPE_ACROSS"] },
+    { "atTurn": 5, "spawn": ["RST_AVOID_CLICKING"] },
+    { "atTurn": 6, "spawn": ["ACT_CLICK_TWICE"] }
+  ],
+  "boss": null
+}

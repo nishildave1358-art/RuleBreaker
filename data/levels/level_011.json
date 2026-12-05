@@ -1,0 +1,14 @@
+{
+  "levelId": 11,
+  "mode": "Classic",
+  "baseTimerSec": 5.6,
+  "script": [
+    { "atTurn": 1, "spawn": ["ACT_CLICK_IMMEDIATELY"] },
+    { "atTurn": 2, "spawn": ["MOD_LIE_NEXT"], "note": "First Lie in Building tier" },
+    { "atTurn": 3, "spawn": ["ACT_PRESS_COIN"], "note": "Inverted to NoInput" },
+    { "atTurn": 4, "spawn": ["RST_NEVER_CLICK"] },
+    { "atTurn": 5, "spawn": ["ACT_GRIP_COIN"] },
+    { "atTurn": 6, "spawn": ["ACT_FLICK_COIN"] }
+  ],
+  "boss": null
+}

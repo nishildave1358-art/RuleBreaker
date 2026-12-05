@@ -1,0 +1,14 @@
+{
+  "levelId": 22,
+  "mode": "Classic",
+  "baseTimerSec": 5.0,
+  "script": [
+    { "atTurn": 1, "spawn": ["MOD_REVERSE_TWO"] },
+    { "atTurn": 2, "spawn": ["MOD_LIE_NEXT_TWO"] },
+    { "atTurn": 3, "spawn": ["ACT_PRESS_AND_HOLD"] },
+    { "atTurn": 4, "spawn": ["RST_NOT_DOUBLE_TAP"] },
+    { "atTurn": 5, "spawn": ["ACT_SLOW_DRAG"] },
+    { "atTurn": 6, "spawn": ["TRG_CLICK_GOLD"], "screenText": "GOLDEN", "note": "Word trap: GOLDEN != GOLD" }
+  ],
+  "boss": null
+}

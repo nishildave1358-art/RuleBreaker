@@ -1,0 +1,14 @@
+{
+  "levelId": 24,
+  "mode": "Classic",
+  "baseTimerSec": 4.9,
+  "script": [
+    { "atTurn": 1, "spawn": ["MOD_LIE_NEXT_TWO"] },
+    { "atTurn": 2, "spawn": ["MOD_IGNORE_NEXT"], "note": "Ignore voids the next card, Lie still ticks" },
+    { "atTurn": 3, "spawn": ["ACT_FLICK_COIN"] },
+    { "atTurn": 4, "spawn": ["RST_DO_NOT_PRESS"] },
+    { "atTurn": 5, "spawn": ["ACT_HOLD_COIN"] },
+    { "atTurn": 6, "spawn": ["TRG_CLICK_RATE"], "screenText": "RATE" }
+  ],
+  "boss": null
+}

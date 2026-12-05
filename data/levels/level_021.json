@@ -1,0 +1,14 @@
+{
+  "levelId": 21,
+  "mode": "Classic",
+  "baseTimerSec": 5.1,
+  "script": [
+    { "atTurn": 1, "spawn": ["RST_NO_DRAGGING"], "durationTurns": 3 },
+    { "atTurn": 2, "spawn": ["MOD_LIE_NEXT"] },
+    { "atTurn": 3, "spawn": ["ACT_HOLD_GOLD"] },
+    { "atTurn": 4, "spawn": ["TRG_SWIPE_STAR"], "screenText": "STAR" },
+    { "atTurn": 5, "spawn": ["ACT_CLICK_AND_WAIT"] },
+    { "atTurn": 6, "spawn": ["ACT_DOUBLE_TAP_COIN"] }
+  ],
+  "boss": null
+}
