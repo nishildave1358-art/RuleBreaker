@@ -10,16 +10,13 @@ before the timer expires.
 
 ## Status
 
-**Phase 7 (Modes, difficulty, procedural generation) complete** — all five game
-modes (Classic, Endless, Memory, Chaos, Hardcore), the 5×4 difficulty
-compatibility matrix, Boss Round streaming overrides, the constraint-enforced
-Endless/Chaos procedural generator (with depth gating, R-6 blue-trap exclusion,
-Memory store-before-recall, and Modifier Engine simulation), and all six R-11
-Chaos events, covered by 428 passing tests including a 10,000-sequence fuzz run.
-Phases 0–6 (foundation, Modifier Engine, turn loop, input, 100-rule library,
-evaluation/scoring/penalties, special cards) are also complete; the level
-authoring toolkit and example levels are next. See `docs/phase-0.md` through
-`docs/phase-7.md`.
+**Phase 8 (Level authoring toolkit + example levels) complete** — JSON level-script
+schema (`LevelScript`, `BossRoundConfig`), `LevelLoader`, simulation-backed
+`LevelValidator` (with `--levels` CLI and CI gate), `LevelSessionRunner` with
+`JumpToTurn` playtesting, six canonical example levels, and
+`docs/level-authoring-guide.md`, covered by 433 passing tests. Phases 0–7 are
+also complete; the Godot 4 presentation layer (Phase 9) is next. See
+`docs/phase-0.md` through `docs/phase-8.md`.
 
 ## Tech Stack
 
