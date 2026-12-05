@@ -2,6 +2,7 @@ namespace RuleBreaker.Tools.LevelValidator;
 
 using RuleBreaker.Core.Content;
 using RuleBreaker.Core.Engine;
+using RuleBreaker.Core.Levels;
 using RuleBreaker.Core.Model;
 
 /// <summary>
@@ -24,16 +25,19 @@ internal static class Program
     {
         var libraryMode = args.Any(a => a == "--library");
         var cardMode = args.Any(a => a == "--cards");
-        var paths = args.Where(a => a != "--library" && a != "--cards").ToArray();
+        var levelMode = args.Any(a => a == "--levels");
+        var paths = args.Where(a => a != "--library" && a != "--cards" && a != "--levels").ToArray();
 
         if (paths.Length == 0)
         {
             Console.Error.WriteLine("Usage: LevelValidator [--library] <rule.json> [more.json ...]");
             Console.Error.WriteLine("       LevelValidator --cards <card.json> [more.json ...]");
+            Console.Error.WriteLine("       LevelValidator --levels <level.json> [more.json ...]");
             return 1;
         }
 
         if (cardMode) return ValidateCards(paths);
+        if (levelMode) return ValidateLevels(paths);
 
         var engine = new ModifierEngine();
         var allRules = new List<RuleDefinition>();
@@ -168,6 +172,72 @@ internal static class Program
         {
             return new[] { $"Rule '{rule.Id}' failed to resolve: {ex.Message}" };
         }
+    }
+
+    /// <summary>Level-script mode: load the 100-rule library and validate each level.</summary>
+    private static int ValidateLevels(IReadOnlyList<string> paths)
+    {
+        var rulesDir = FindRulesDirectory();
+        if (rulesDir is null)
+        {
+            Console.Error.WriteLine("[ERROR] Could not locate data/rules directory for level validation.");
+            return 1;
+        }
+
+        var ruleFiles = Directory.GetFiles(rulesDir, "*.json").OrderBy(f => f, StringComparer.Ordinal).ToArray();
+        var rulePool = RuleLibraryLoader.LoadAll(ruleFiles, out var ruleErrors);
+        if (ruleErrors.Count > 0)
+        {
+            Console.Error.WriteLine("[ERROR] Rule library failed to load:");
+            foreach (var err in ruleErrors) Console.Error.WriteLine($"       - {err}");
+            return 1;
+        }
+
+        var fileCount = 0;
+        var errorCount = 0;
+        foreach (var path in paths)
+        {
+            if (!File.Exists(path))
+            {
+                Console.Error.WriteLine($"[ERROR] File not found: {path}");
+                errorCount++;
+                continue;
+            }
+
+            fileCount++;
+            if (!LevelLoader.TryLoadFile(path, out var level, out var loadErrors))
+            {
+                PrintFailure(path, loadErrors);
+                errorCount++;
+                continue;
+            }
+
+            var validationErrors = LevelValidator.Validate(level!, rulePool);
+            if (validationErrors.Count > 0)
+            {
+                PrintFailure(path, validationErrors);
+                errorCount++;
+            }
+            else
+            {
+                Console.WriteLine($"[OK]   {path} (Level {level!.LevelId}, {level.Mode}, {level.Script.Count} turn(s))");
+            }
+        }
+
+        Console.WriteLine($"Checked {fileCount} level file(s), {errorCount} error(s).");
+        return errorCount == 0 ? 0 : 1;
+    }
+
+    private static string? FindRulesDirectory()
+    {
+        var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
+        while (dir is not null)
+        {
+            var candidate = Path.Combine(dir.FullName, "data", "rules");
+            if (Directory.Exists(candidate)) return candidate;
+            dir = dir.Parent;
+        }
+        return null;
     }
 
     private static void PrintFailure(string path, IReadOnlyList<string> errors)
