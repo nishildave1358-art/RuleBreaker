@@ -10,13 +10,15 @@ before the timer expires.
 
 ## Status
 
-**Phase 8 (Level authoring toolkit + example levels) complete** — JSON level-script
-schema (`LevelScript`, `BossRoundConfig`), `LevelLoader`, simulation-backed
-`LevelValidator` (with `--levels` CLI and CI gate), `LevelSessionRunner` with
-`JumpToTurn` playtesting, six canonical example levels, and
-`docs/level-authoring-guide.md`, covered by 433 passing tests. Phases 0–7 are
-also complete; the Godot 4 presentation layer (Phase 9) is next. See
-`docs/phase-0.md` through `docs/phase-8.md`.
+**Phase 9 (Presentation layer) complete** — functional 9-color `ThemePalette`,
+pure-core presentation view-models (`InstructionCardViewModel`,
+`ActiveRulesPanelViewModel` with 10+ rule prioritization, `TimerVisualState`,
+`LoadoutSlotViewModel`, `PenaltyPreviewTooltip`, `VfxCue`,
+`GamePresentationController`), and Godot 4.2 C# scenes/views (`WorldStage`
+fixed 38° camera, 3D `CoinView`, `InstructionCardView`, `HudView`,
+`FxOverlayView`) in `game/`, covered by 440 passing tests. Phases 0–8 are also
+complete; audio (Phase 10) is next. See `docs/phase-0.md` through
+`docs/phase-9.md`.
 
 ## Tech Stack
 
