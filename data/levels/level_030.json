@@ -1,0 +1,13 @@
+{
+  "levelId": 30,
+  "mode": "Classic",
+  "baseTimerSec": 5.5,
+  "script": [
+    { "atTurn": 1, "spawn": ["RST_NO_CLICK"], "durationTurns": 3 },
+    { "atTurn": 2, "spawn": ["MOD_PREVIOUS_LIE"], "note": "Retroactive Lie targets active Restriction" },
+    { "atTurn": 3, "spawn": ["ACT_HOLD_COIN"] },
+    { "atTurn": 4, "spawn": ["MOD_IGNORE_NEXT"] },
+    { "atTurn": 5, "spawn": ["ACT_SWIPE_COIN"], "note": "Voided by Ignore" }
+  ],
+  "boss": null
+}

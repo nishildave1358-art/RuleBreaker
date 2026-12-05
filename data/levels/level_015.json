@@ -1,0 +1,14 @@
+{
+  "levelId": 15,
+  "mode": "Classic",
+  "baseTimerSec": 6.0,
+  "script": [
+    { "atTurn": 1, "spawn": ["ACT_CLICK"] },
+    { "atTurn": 2, "spawn": ["MOD_LIE_NEXT"], "note": "Introduce Lie inversion" },
+    { "atTurn": 3, "spawn": ["ACT_HOLD_COIN"], "note": "Inverted to NoInput" },
+    { "atTurn": 4, "spawn": ["MOD_REVERSE_NEXT"] },
+    { "atTurn": 5, "spawn": ["RST_NO_CLICK"], "note": "Inverted Restriction -> Click" },
+    { "atTurn": 6, "spawn": ["TRG_CLICK_RATE"], "screenText": "RATE" }
+  ],
+  "boss": null
+}

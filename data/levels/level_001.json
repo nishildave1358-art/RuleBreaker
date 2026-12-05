@@ -1,0 +1,12 @@
+{
+  "levelId": 1,
+  "mode": "Classic",
+  "baseTimerSec": 7.0,
+  "script": [
+    { "atTurn": 1, "spawn": ["ACT_CLICK"], "note": "Teach basic Click" },
+    { "atTurn": 2, "spawn": ["ACT_DOUBLE_CLICK_COIN"], "note": "Teach Double Click" },
+    { "atTurn": 3, "spawn": ["ACT_HOLD_COIN"], "note": "Teach Hold" },
+    { "atTurn": 4, "spawn": ["ACT_SWIPE_COIN"], "note": "Teach Swipe" }
+  ],
+  "boss": null
+}
