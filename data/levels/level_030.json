@@ -1,13 +1,62 @@
 {
   "levelId": 30,
   "mode": "Classic",
-  "baseTimerSec": 5.5,
+  "baseTimerSec": 5.12,
   "script": [
-    { "atTurn": 1, "spawn": ["RST_NO_CLICK"], "durationTurns": 3 },
-    { "atTurn": 2, "spawn": ["MOD_PREVIOUS_LIE"], "note": "Retroactive Lie targets active Restriction" },
-    { "atTurn": 3, "spawn": ["ACT_HOLD_COIN"] },
-    { "atTurn": 4, "spawn": ["MOD_IGNORE_NEXT"] },
-    { "atTurn": 5, "spawn": ["ACT_SWIPE_COIN"], "note": "Voided by Ignore" }
+    {
+      "atTurn": 1,
+      "spawn": [
+        "ACT_HOLD_DOWN"
+      ]
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_LIE_NEXT"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "ACT_TAP_ONCE"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_CLICK_SILENCE"
+      ],
+      "screenText": "SILENCE"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "ACT_DRAG_AND_RELEASE"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "ACT_HOLD_COIN"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_TAP_TWICE"
+      ]
+    },
+    {
+      "atTurn": 8,
+      "spawn": [
+        "ACT_CLICK_IMMEDIATELY"
+      ]
+    }
   ],
-  "boss": null
+  "boss": {
+    "enabled": true,
+    "turnsPerTier": 10,
+    "startingSpeed": "Slow",
+    "title": "The Retroactive Mirror"
+  }
 }

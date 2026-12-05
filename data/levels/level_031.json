@@ -1,0 +1,46 @@
+{
+  "levelId": 31,
+  "mode": "Classic",
+  "baseTimerSec": 5.1,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "ACT_TAP_COIN"
+      ]
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_LIE_NEXT"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "RST_DO_NOT_PRESS"
+      ],
+      "durationTurns": 2
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_HOLD_BLUE"
+      ],
+      "screenText": "BLUE"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "ACT_FLICK_COIN"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "ACT_CLICK_ONCE"
+      ]
+    }
+  ],
+  "boss": null
+}

@@ -1,0 +1,46 @@
+{
+  "levelId": 26,
+  "mode": "Classic",
+  "baseTimerSec": 5.2,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "ACT_CLICK"
+      ]
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_IGNORE_TRIGGERS_TWO"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "RST_NO_CLICK"
+      ],
+      "durationTurns": 2
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_CLICK_MIRROR"
+      ],
+      "screenText": "MIRROR"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "ACT_CLICK_ONCE"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "ACT_HOLD_DOWN"
+      ]
+    }
+  ],
+  "boss": null
+}

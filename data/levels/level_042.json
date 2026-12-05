@@ -1,0 +1,45 @@
+{
+  "levelId": 42,
+  "mode": "Classic",
+  "baseTimerSec": 4.88,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "ACT_SWIPE_COIN"
+      ]
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_IGNORE_TRIGGERS_TWO"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "RST_DO_NOT_GRIP"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_SWIPE_STAR"
+      ],
+      "screenText": "STAR"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "ACT_CLICK_ONCE"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "ACT_GRIP_COIN"
+      ]
+    }
+  ],
+  "boss": null
+}

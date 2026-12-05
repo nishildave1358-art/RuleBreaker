@@ -1,0 +1,46 @@
+{
+  "levelId": 34,
+  "mode": "Classic",
+  "baseTimerSec": 5.04,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "ACT_SWIPE_ACROSS"
+      ]
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_IGNORE_TRIGGERS_TWO"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "ACT_SINGLE_CLICK"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_SWIPE_STAR"
+      ],
+      "screenText": "RATED"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "RST_NOT_DOUBLE_TAP"
+      ],
+      "durationTurns": 2
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "ACT_CLICK"
+      ]
+    }
+  ],
+  "boss": null
+}

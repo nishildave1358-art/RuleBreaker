@@ -1,0 +1,46 @@
+{
+  "levelId": 27,
+  "mode": "Classic",
+  "baseTimerSec": 5.18,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "ACT_DRAG_AND_RELEASE"
+      ]
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_IGNORE_NEXT_TWO"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "ACT_TAP_COIN"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_CLICK_SILENCE"
+      ],
+      "screenText": "RATED"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "RST_AVOID_CLICKING"
+      ],
+      "durationTurns": 2
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "ACT_DOUBLE_PRESS"
+      ]
+    }
+  ],
+  "boss": null
+}

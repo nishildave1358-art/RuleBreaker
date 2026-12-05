@@ -1,0 +1,62 @@
+{
+  "levelId": 40,
+  "mode": "Classic",
+  "baseTimerSec": 4.92,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "ACT_TAP_COIN"
+      ]
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_IGNORE_NEXT_TWO"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "ACT_CLICK_ONCE"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_HOLD_ANCHOR"
+      ],
+      "screenText": "ANCHOR"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "ACT_HOLD_COIN"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "ACT_DOUBLE_CLICK_GOLD"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_CLICK_TWICE"
+      ]
+    },
+    {
+      "atTurn": 8,
+      "spawn": [
+        "ACT_SINGLE_CLICK"
+      ]
+    }
+  ],
+  "boss": {
+    "enabled": true,
+    "turnsPerTier": 10,
+    "startingSpeed": "Slow",
+    "title": "The Cascading Silence"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "levelId": 50,
+  "mode": "Classic",
+  "baseTimerSec": 4.72,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "ACT_DOUBLE_TAP_COIN"
+      ]
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_LIE_NEXT_FOUR"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "RST_NO_CLICK"
+      ],
+      "durationTurns": 2
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_SWIPE_PULSE"
+      ],
+      "screenText": "RATED"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "ACT_TAP_ONCE"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "ACT_KEEP_HOLDING"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_SWIPE_COIN"
+      ]
+    },
+    {
+      "atTurn": 8,
+      "spawn": [
+        "ACT_TAP_COIN"
+      ]
+    }
+  ],
+  "boss": {
+    "enabled": true,
+    "turnsPerTier": 10,
+    "startingSpeed": "Slow",
+    "title": "The Halfway Paradox"
+  }
+}

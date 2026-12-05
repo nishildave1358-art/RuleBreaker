@@ -1,0 +1,45 @@
+{
+  "levelId": 49,
+  "mode": "Classic",
+  "baseTimerSec": 4.74,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "ACT_TAP_COIN"
+      ]
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_IGNORE_NEXT_TWO"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "RST_NO_DRAGGING"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_SWIPE_PULSE"
+      ],
+      "screenText": "PULSE"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "ACT_SLOW_DRAG"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "ACT_SWIPE_ACROSS"
+      ]
+    }
+  ],
+  "boss": null
+}

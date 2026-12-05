@@ -1,0 +1,45 @@
+{
+  "levelId": 47,
+  "mode": "Classic",
+  "baseTimerSec": 4.78,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "ACT_SINGLE_CLICK"
+      ]
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_LIE_THREE_TURNS"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "RST_DO_NOT_CLICK_TWICE"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_CLICK_SILENCE"
+      ],
+      "screenText": "SILENCE"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "ACT_DOUBLE_PRESS"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "ACT_SWIPE_COIN"
+      ]
+    }
+  ],
+  "boss": null
+}

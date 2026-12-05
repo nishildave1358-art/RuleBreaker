@@ -1,0 +1,46 @@
+{
+  "levelId": 39,
+  "mode": "Classic",
+  "baseTimerSec": 4.94,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "ACT_SWIPE_GOLD"
+      ]
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_LIE_NEXT_TWO"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "ACT_CLICK_AND_WAIT"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_CLICK_SILENCE"
+      ],
+      "screenText": "SILENCE"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "RST_NO_CLICK"
+      ],
+      "durationTurns": 2
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "ACT_SLOW_DRAG"
+      ]
+    }
+  ],
+  "boss": null
+}

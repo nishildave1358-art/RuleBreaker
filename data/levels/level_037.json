@@ -1,0 +1,46 @@
+{
+  "levelId": 37,
+  "mode": "Classic",
+  "baseTimerSec": 4.98,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "ACT_CLICK_IMMEDIATELY"
+      ]
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_REVERSE_NEXT"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "RST_DO_NOT_GRIP"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_CLICK_RATE"
+      ],
+      "screenText": "RATE"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "RST_DO_NOT_HOLD"
+      ],
+      "durationTurns": 2
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "ACT_TAP_TWICE"
+      ]
+    }
+  ],
+  "boss": null
+}

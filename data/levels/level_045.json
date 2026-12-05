@@ -1,0 +1,45 @@
+{
+  "levelId": 45,
+  "mode": "Classic",
+  "baseTimerSec": 4.82,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "ACT_DOUBLE_CLICK_GOLD"
+      ]
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_IGNORE_NEXT"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "ACT_CLICK_TWICE"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_HOLD_BLUE"
+      ],
+      "screenText": "BLUE"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "ACT_SWIPE_COIN"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "ACT_HOLD_COIN"
+      ]
+    }
+  ],
+  "boss": null
+}
