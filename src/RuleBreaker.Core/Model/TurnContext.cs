@@ -1,6 +1,7 @@
 namespace RuleBreaker.Core.Model;
 
 using RuleBreaker.Core.Content;
+using RuleBreaker.Core.Systems;
 
 /// <summary>
 /// How instructions arrive (GDD "Gameplay Pacing"). Turn-based: Classic, Memory,
@@ -124,7 +125,10 @@ public sealed record SessionConfig
         double levelBaseSeconds = 6.0,
         PacingMode mode = PacingMode.TurnBased,
         double activationWindowSeconds = DefaultActivationWindowSeconds,
-        int turnsPerTier = DefaultTurnsPerTier)
+        int turnsPerTier = DefaultTurnsPerTier,
+        GameMode gameMode = GameMode.Classic,
+        int? startingLives = null,
+        int? startingStreamingTier = null)
     {
         if (levelBaseSeconds <= 0)
             throw new ArgumentOutOfRangeException(
@@ -139,11 +143,29 @@ public sealed record SessionConfig
                 nameof(turnsPerTier), turnsPerTier,
                 $"Streaming escalates at most one tier every {MinimumTurnsPerTier} turns (plan ruling 4).");
 
+        ModeRules.ValidateCompatibility(gameMode, difficulty);
+
+        var resolvedLives = startingLives ?? ModeRules.StartingLives(gameMode);
+        if (resolvedLives <= 0)
+            throw new ArgumentOutOfRangeException(
+                nameof(startingLives), resolvedLives,
+                "A run must start with at least one life (GDD Lives System).");
+
+        var resolvedStartingTier = startingStreamingTier
+            ?? (ModeRules.UsesProceduralGeneration(gameMode) ? ModeRules.StartingStreamingTier(difficulty) : 0);
+        if (resolvedStartingTier is < 0 or > 3)
+            throw new ArgumentOutOfRangeException(
+                nameof(startingStreamingTier), resolvedStartingTier,
+                "Starting streaming tier must be between 0 (Slow) and 3 (Maximum).");
+
         Difficulty = difficulty;
         LevelBaseSeconds = levelBaseSeconds;
         Mode = mode;
         ActivationWindowSeconds = activationWindowSeconds;
         TurnsPerTier = turnsPerTier;
+        GameMode = gameMode;
+        StartingLives = resolvedLives;
+        StartingStreamingTier = resolvedStartingTier;
     }
 
     public Difficulty Difficulty { get; }
@@ -151,4 +173,36 @@ public sealed record SessionConfig
     public PacingMode Mode { get; }
     public double ActivationWindowSeconds { get; }
     public int TurnsPerTier { get; }
+    public GameMode GameMode { get; }
+    public int StartingLives { get; }
+    public int StartingStreamingTier { get; }
+
+    /// <summary>
+    /// Construct the canonical <see cref="SessionConfig"/> for a GDD game mode
+    /// and difficulty tier, enforcing the compatibility matrix and applying
+    /// mode policies (Hardcore 1 life, Memory +50% window, Nightmare Medium
+    /// streaming start).
+    /// </summary>
+    public static SessionConfig ForMode(
+        GameMode gameMode,
+        Difficulty difficulty = Difficulty.Medium,
+        double levelBaseSeconds = 6.0,
+        int turnsPerTier = DefaultTurnsPerTier,
+        double? activationWindowSeconds = null)
+    {
+        ModeRules.ValidateCompatibility(gameMode, difficulty);
+
+        var baseWindow = activationWindowSeconds
+            ?? DefaultActivationWindowSeconds * ModeRules.ActivationWindowMultiplier(gameMode);
+
+        return new SessionConfig(
+            difficulty: difficulty,
+            levelBaseSeconds: levelBaseSeconds,
+            mode: ModeRules.DefaultPacing(gameMode),
+            activationWindowSeconds: baseWindow,
+            turnsPerTier: turnsPerTier,
+            gameMode: gameMode,
+            startingLives: ModeRules.StartingLives(gameMode),
+            startingStreamingTier: ModeRules.StartingStreamingTier(difficulty));
+    }
 }

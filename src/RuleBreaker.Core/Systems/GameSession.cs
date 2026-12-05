@@ -76,12 +76,16 @@ public sealed class GameSession
     private int _timerPressureStartTurn;
     private int _timerPressureThroughTurn;
     private double _timerPressureFactor = 1.0;
+    private int _bossStartTurn;
+    private int _speedSpikeStartTurn;
+    private int _speedSpikeThroughTurn;
+    private int _speedSpikeTierBoost;
 
     public GameSession(SessionConfig? config = null)
     {
         Config = config ?? new SessionConfig();
-        Run = new RunState(Config.Difficulty);
-        _pacing = new StreamingPacing(Config.TurnsPerTier);
+        Run = new RunState(Config.Difficulty, Config.StartingLives);
+        _pacing = new StreamingPacing(Config.TurnsPerTier, Config.StartingStreamingTier);
     }
 
     public SessionConfig Config { get; }
@@ -202,7 +206,63 @@ public sealed class GameSession
     /// <summary>GDD R-2: Escape freezes timers, streaming and countdowns.</summary>
     public bool IsPaused { get; private set; }
 
+    /// <summary>True while a Boss Round overrides pacing to Streaming (Classic / Hardcore).</summary>
+    public bool IsBossRound { get; private set; }
+
+    /// <summary>Active pacing mode for this turn, accounting for Boss Round streaming overrides.</summary>
+    public PacingMode EffectivePacingMode =>
+        IsBossRound && ModeRules.AllowsBossStreamingOverride(Config.GameMode)
+            ? PacingMode.Streaming
+            : Config.Mode;
+
+    /// <summary>True while Chaos Mode's SpeedSpike event boosts streaming speed.</summary>
+    public bool SpeedSpikeActive =>
+        _speedSpikeThroughTurn > 0
+        && TurnNumber >= _speedSpikeStartTurn
+        && TurnNumber <= _speedSpikeThroughTurn;
+
     public StreamingSpeed? StreamingSpeed => Context?.StreamingSpeed;
+
+    /// <summary>
+    /// Enter a Boss Round (GDD "BOSS ROUNDS"): switches turn-based authored
+    /// modes (Classic, Hardcore) to Streaming for the duration of the boss.
+    /// </summary>
+    public void EnterBossRound()
+    {
+        if (!ModeRules.AllowsBossStreamingOverride(Config.GameMode))
+            return;
+
+        if (!IsBossRound)
+        {
+            IsBossRound = true;
+            _bossStartTurn = TurnNumber + 1;
+        }
+    }
+
+    /// <summary>Exit a Boss Round and return to the mode's default pacing.</summary>
+    public void ExitBossRound()
+    {
+        IsBossRound = false;
+        _bossStartTurn = 0;
+    }
+
+    /// <summary>
+    /// Chaos Mode R-11 event: boost streaming speed by <paramref name="tierBoost"/>
+    /// tier(s) for the next <paramref name="turns"/> turns.
+    /// </summary>
+    public void ApplySpeedSpike(int turns, int tierBoost = 1)
+    {
+        if (turns <= 0)
+            throw new ArgumentOutOfRangeException(nameof(turns), turns, "SpeedSpike must last at least one turn.");
+        if (tierBoost <= 0)
+            throw new ArgumentOutOfRangeException(nameof(tierBoost), tierBoost, "SpeedSpike tier boost must be positive.");
+
+        _speedSpikeStartTurn = _speedSpikeThroughTurn > 0 && TurnNumber >= _speedSpikeStartTurn
+            ? _speedSpikeStartTurn
+            : TurnNumber + 1;
+        _speedSpikeThroughTurn = Math.Max(_speedSpikeThroughTurn, TurnNumber + turns);
+        _speedSpikeTierBoost = Math.Max(_speedSpikeTierBoost, tierBoost);
+    }
 
     // ── loop steps 1–4: the instruction appears ─────────────────────────────────
     /// <summary>
@@ -224,12 +284,23 @@ public sealed class GameSession
         LastTick = tick;
         _expiredRules.AddRange(tick.JustExpired); // Echo's graveyard (principle 8)
 
+        var effectiveMode = EffectivePacingMode;
+        StreamingSpeed? streamingSpeed = null;
+        if (effectiveMode == PacingMode.Streaming)
+        {
+            var pacingTurn = IsBossRound && _bossStartTurn > 0
+                ? Math.Max(1, TurnNumber - _bossStartTurn + 1)
+                : TurnNumber;
+            var tierBoost = SpeedSpikeActive ? _speedSpikeTierBoost : 0;
+            streamingSpeed = _pacing.SpeedForTurn(pacingTurn, tierBoost);
+        }
+
         Context = new TurnContext(
             TurnNumber,
             Config.Difficulty,
-            Config.Mode,
+            effectiveMode,
             Config.LevelBaseSeconds,
-            Config.Mode == PacingMode.Streaming ? _pacing.SpeedForTurn(TurnNumber) : null);
+            streamingSpeed);
 
         Instruction = instruction;                           // step 1
         ScreenText = screenText;
@@ -341,7 +412,7 @@ public sealed class GameSession
         RequirePhase("the response window opens once the instruction is on screen", TurnPhase.InstructionShown);
 
         var total = TimerTable.ForTurn(
-            Config.LevelBaseSeconds, Config.Difficulty, Config.Mode, StreamingSpeed);
+            Config.LevelBaseSeconds, Config.Difficulty, EffectivePacingMode, StreamingSpeed);
 
         // Time Warp compresses the window the turn already had (principle 17): the
         // difficulty multiplier went in above, and the floor still applies.
@@ -483,7 +554,7 @@ public sealed class GameSession
 
         // The window compresses proportionally with the response window in
         // streaming, and is never zero-length (principles 45, 14).
-        var factor = TimerTable.CompressionFactor(Config.Mode, StreamingSpeed, Config.LevelBaseSeconds);
+        var factor = TimerTable.CompressionFactor(EffectivePacingMode, StreamingSpeed, Config.LevelBaseSeconds);
         ActivationWindowTotalSeconds = TimerTable.Round(Config.ActivationWindowSeconds * factor);
         ActivationWindowRemainingSeconds = ActivationWindowTotalSeconds;
 

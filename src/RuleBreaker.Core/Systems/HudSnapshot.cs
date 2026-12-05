@@ -35,7 +35,9 @@ public sealed record HudSnapshot(
     double TimerFractionRemaining,
     int ActiveRuleCount,
     bool IsGameOver,
-    bool IsPaused)
+    bool IsPaused,
+    GameMode GameMode = GameMode.Classic,
+    bool IsBossRound = false)
 {
     /// <summary>Capture the current state of a session for the HUD.</summary>
     public static HudSnapshot Capture(GameSession session)
@@ -57,13 +59,15 @@ public sealed record HudSnapshot(
             LastPenaltyAbsorbed: settlement?.AbsorbedByAutoCard ?? false,
             TurnNumber: session.TurnNumber,
             Difficulty: session.Config.Difficulty,
-            Mode: session.Config.Mode,
+            Mode: session.EffectivePacingMode,
             StreamingSpeed: session.StreamingSpeed,
             TimerRemainingSeconds: session.Timer.RemainingSeconds,
             TimerTotalSeconds: session.Timer.TotalSeconds,
             TimerFractionRemaining: session.Timer.FractionRemaining,
             ActiveRuleCount: session.Rules.OrderedRules.Count,
             IsGameOver: run.IsGameOver,
-            IsPaused: session.IsPaused);
+            IsPaused: session.IsPaused,
+            GameMode: session.Config.GameMode,
+            IsBossRound: session.IsBossRound);
     }
 }
