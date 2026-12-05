@@ -1,0 +1,52 @@
+{
+  "levelId": 95,
+  "mode": "Classic",
+  "baseTimerSec": 3.82,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_COLOR"
+      ],
+      "screenValue": "Gold"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "TRP_FREE_BONUS"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_CLICK_BLUE"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_CLICK_CROWN"
+      ],
+      "screenText": "CROWN"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "TRP_DOUBLE_BONUS"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_CLICK_BLUE"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_SWIPE_ACROSS"
+      ]
+    }
+  ],
+  "boss": null
+}

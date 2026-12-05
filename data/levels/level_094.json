@@ -1,0 +1,52 @@
+{
+  "levelId": 94,
+  "mode": "Classic",
+  "baseTimerSec": 3.84,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_SYMBOL"
+      ],
+      "screenValue": "Circle"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "TRP_HOLD_FOR_GOLD"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_CLICK_NOT_STAR"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_HOLD_ECHO"
+      ],
+      "screenText": "RATED"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "TRP_FREE_BONUS"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_HOLD_STAR"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_CLICK_THE_COIN"
+      ]
+    }
+  ],
+  "boss": null
+}

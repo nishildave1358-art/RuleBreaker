@@ -1,0 +1,52 @@
+{
+  "levelId": 99,
+  "mode": "Classic",
+  "baseTimerSec": 3.74,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_WORD"
+      ],
+      "screenValue": "RATE"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "TRP_HOLD_FOR_GOLD"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_CLICK_RATE"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_CLICK_SILENCE"
+      ],
+      "screenText": "SILENCE"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "TRP_DOUBLE_BONUS"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_CLICK_RATE"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_DOUBLE_CLICK_GOLD"
+      ]
+    }
+  ],
+  "boss": null
+}

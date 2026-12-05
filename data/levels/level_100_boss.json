@@ -1,0 +1,63 @@
+{
+  "levelId": 100,
+  "mode": "Classic",
+  "baseTimerSec": 3.72,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_COLOR"
+      ],
+      "screenValue": "Blue"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "TRP_CLICK_NOW"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_CLICK_BLUE"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_HOLD_ECHO"
+      ],
+      "screenText": "ECHO"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "TRP_FREE_BONUS"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_CLICK_BLUE"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_DOUBLE_PRESS"
+      ]
+    },
+    {
+      "atTurn": 8,
+      "spawn": [
+        "ACT_CLICK_THE_COIN"
+      ]
+    }
+  ],
+  "boss": {
+    "enabled": true,
+    "turnsPerTier": 10,
+    "startingSpeed": "Medium",
+    "title": "The Final Coin"
+  }
+}

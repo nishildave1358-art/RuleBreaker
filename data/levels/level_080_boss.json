@@ -1,0 +1,63 @@
+{
+  "levelId": 80,
+  "mode": "Classic",
+  "baseTimerSec": 4.12,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_WORD"
+      ],
+      "screenValue": "RATE"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "TRP_HOLD_FOR_GOLD"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_CLICK_RATE"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_CLICK_GOLD"
+      ],
+      "screenText": "GOLD"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "TRP_CLICK_NOW"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_CLICK_RATE"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_PRESS_AND_HOLD"
+      ]
+    },
+    {
+      "atTurn": 8,
+      "spawn": [
+        "ACT_SWIPE_ACROSS"
+      ]
+    }
+  ],
+  "boss": {
+    "enabled": true,
+    "turnsPerTier": 10,
+    "startingSpeed": "Medium",
+    "title": "The False Signal"
+  }
+}

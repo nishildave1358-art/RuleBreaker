@@ -1,0 +1,52 @@
+{
+  "levelId": 97,
+  "mode": "Hardcore",
+  "baseTimerSec": 3.78,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_SYMBOL"
+      ],
+      "screenValue": "Star"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "TRP_FREE_BONUS"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_HOLD_STAR"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_HOLD_ANCHOR"
+      ],
+      "screenText": "ANCHOR"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "TRP_HOLD_FOR_GOLD"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_CLICK_NOT_STAR"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_CLICK_GOLD"
+      ]
+    }
+  ],
+  "boss": null
+}

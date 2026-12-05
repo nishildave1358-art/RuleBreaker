@@ -1,0 +1,63 @@
+{
+  "levelId": 90,
+  "mode": "Classic",
+  "baseTimerSec": 3.92,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_SYMBOL"
+      ],
+      "screenValue": "Diamond"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "TRP_FREE_BONUS"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_CLICK_NOT_STAR"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_CLICK_SILENCE"
+      ],
+      "screenText": "RATED"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "TRP_DOUBLE_BONUS"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_HOLD_STAR"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_SWIPE_ACROSS"
+      ]
+    },
+    {
+      "atTurn": 8,
+      "spawn": [
+        "ACT_TAP_TWICE"
+      ]
+    }
+  ],
+  "boss": {
+    "enabled": true,
+    "turnsPerTier": 10,
+    "startingSpeed": "Medium",
+    "title": "The Inverted Truth"
+  }
+}
