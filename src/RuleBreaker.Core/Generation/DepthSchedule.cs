@@ -24,6 +24,8 @@ public sealed record DepthSchedule
         depth4Turn: 51,
         depth5Turn: 76);
 
+    private readonly int? _fixedDepth;
+
     public DepthSchedule(int depth2Turn, int depth3Turn, int depth4Turn, int depth5Turn)
     {
         if (depth2Turn <= 1 || depth3Turn <= depth2Turn || depth4Turn <= depth3Turn || depth5Turn <= depth4Turn)
@@ -34,6 +36,15 @@ public sealed record DepthSchedule
         Depth3Turn = depth3Turn;
         Depth4Turn = depth4Turn;
         Depth5Turn = depth5Turn;
+    }
+
+    private DepthSchedule(int fixedDepth)
+    {
+        _fixedDepth = fixedDepth;
+        Depth2Turn = 1;
+        Depth3Turn = 1;
+        Depth4Turn = 1;
+        Depth5Turn = 1;
     }
 
     public int Depth2Turn { get; }
@@ -47,6 +58,9 @@ public sealed record DepthSchedule
         if (turnNumber < 1)
             throw new ArgumentOutOfRangeException(
                 nameof(turnNumber), turnNumber, "The global turn counter starts at 1 (principle 10).");
+
+        if (_fixedDepth is { } fixedDepth)
+            return fixedDepth;
 
         if (turnNumber >= Depth5Turn) return 5;
         if (turnNumber >= Depth4Turn) return 4;
@@ -64,13 +78,6 @@ public sealed record DepthSchedule
         if (depth is < 1 or > 5)
             throw new ArgumentOutOfRangeException(nameof(depth), depth, "Depth must be between 1 and 5.");
 
-        return depth switch
-        {
-            1 => new(int.MaxValue - 3, int.MaxValue - 2, int.MaxValue - 1, int.MaxValue),
-            2 => new(2, int.MaxValue - 2, int.MaxValue - 1, int.MaxValue),
-            3 => new(2, 3, int.MaxValue - 1, int.MaxValue),
-            4 => new(2, 3, 4, int.MaxValue),
-            _ => new(2, 3, 4, 5),
-        };
+        return new DepthSchedule(depth);
     }
 }
