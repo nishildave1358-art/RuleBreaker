@@ -18,4 +18,5 @@ public sealed record GeneratedTurn(
     ActiveRule? PostTurnActivation,
     string? ScreenText,
     string? ScreenValue,
-    ResolutionResult SimulatedResolution);
+    ResolutionResult SimulatedResolution,
+    ChaosEventKind? ChaosEvent = null);
