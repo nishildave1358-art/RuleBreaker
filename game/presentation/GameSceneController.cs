@@ -1,12 +1,14 @@
 namespace RuleBreaker.Game.Presentation;
 
 using Godot;
+using RuleBreaker.Core.Audio;
 using RuleBreaker.Core.Content;
 using RuleBreaker.Core.Generation;
 using RuleBreaker.Core.Input;
 using RuleBreaker.Core.Model;
 using RuleBreaker.Core.Presentation;
 using RuleBreaker.Core.Systems;
+using RuleBreaker.Game.Audio;
 
 /// <summary>
 /// Scene root controller connecting Godot mouse/UI input into
@@ -20,9 +22,11 @@ public partial class GameSceneController : Node
     private CoinView _coin = null!;
     private HudView _hud = null!;
     private FxOverlayView _fx = null!;
+    private AudioPlayerService _audio = null!;
 
     private GamePresentationController _controller = null!;
     private ProceduralSessionDriver _driver = null!;
+    private readonly AudioDirector _audioDirector = new();
     private Vector2 _pressOrigin;
     private bool _pointerDown;
     private int _appliedPostTurnForTurn;
@@ -33,13 +37,19 @@ public partial class GameSceneController : Node
         _coin = new CoinView();
         _hud = new HudView();
         _fx = new FxOverlayView();
+        _audio = new AudioPlayerService();
 
         AddChild(_world);
         AddChild(_coin);
         AddChild(_hud);
         AddChild(_fx);
+        AddChild(_audio);
 
-        _hud.LoadoutSlotClicked += slot => _controller.ActivateLoadoutSlot(slot);
+        _hud.LoadoutSlotClicked += slot =>
+        {
+            var res = _controller.ActivateLoadoutSlot(slot);
+            if (res is not null) _audioDirector.OnCardPlayed(res);
+        };
 
         var rulesDir = ProjectSettings.GlobalizePath("res://../data/rules");
         var cardsDir = ProjectSettings.GlobalizePath("res://../data/cards");
@@ -62,12 +72,15 @@ public partial class GameSceneController : Node
 
         _controller = new GamePresentationController(session, cardSession);
         _driver = new ProceduralSessionDriver(session, new ProceduralRuleGenerator(rulePool));
-        _driver.BeginNextTurn();
+        var first = _driver.BeginNextTurn();
+        _audioDirector.OnTurnStarted(session, first.SimulatedResolution);
     }
 
     public override void _Process(double delta)
     {
         _controller.Update(delta);
+        _audioDirector.OnTimerUpdated(_controller.Session);
+        _audioDirector.SyncActivationWindow(_controller.Session.Phase == TurnPhase.ActivationWindow);
 
         if (_controller.Session.Phase == TurnPhase.ActivationWindow
             && _appliedPostTurnForTurn != _controller.Session.TurnNumber)
@@ -77,7 +90,10 @@ public partial class GameSceneController : Node
         }
 
         if (_controller.Session.Phase == TurnPhase.TurnComplete && !_controller.Session.IsGameOver)
-            _driver.BeginNextTurn();
+        {
+            var next = _driver.BeginNextTurn();
+            _audioDirector.OnTurnStarted(_controller.Session, next.SimulatedResolution);
+        }
 
         foreach (var fb in _controller.ReadCoinFeedback())
             _coin.ApplyFeedback(fb, GetViewport().GetMousePosition() - _pressOrigin);
@@ -85,9 +101,14 @@ public partial class GameSceneController : Node
         foreach (var cue in _controller.ReadVfxCues())
         {
             _fx.Play(cue);
+            if (_controller.Session.LastSettlement is { } s)
+                _audioDirector.OnSettlement(s, _controller.Session.Config.Difficulty);
             if (cue.Kind == VfxCueKind.CorrectGoldPulse) _coin.PulseCorrect();
             else if (cue.Kind == VfxCueKind.PenaltyBrightRedFlash) _coin.FlashPenalty();
         }
+
+        foreach (var audioCue in _audioDirector.ReadCues())
+            _audio.Play(audioCue);
 
         var snapshot = _controller.Snapshot;
         _world.SetStreamingTension(snapshot.Timer.StreamingTensionIntensity);
