@@ -168,8 +168,11 @@ public partial class HudView : CanvasLayer
         centerBox.AddThemeConstantOverride("separation", 16);
         row.AddChild(centerBox);
 
-        var cardHolder = new CenterContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-        centerBox.AddChild(cardHolder);
+        var cardHolder = new CenterContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
+        var cardMargin = new MarginContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        cardMargin.AddThemeConstantOverride("margin_top", 36);
+        cardMargin.AddChild(cardHolder);
+        centerBox.AddChild(cardMargin);
         CardView = new InstructionCardView();
         CardView.HoverChanged += hovered => _cardHovered = hovered;
         cardHolder.AddChild(CardView);

@@ -76,26 +76,26 @@ public partial class CoinView : Node3D
 
     public void ApplyFeedback(CoinFeedback feedback, Vector2 dragOffsetPx)
     {
-        switch (feedback.Kind)
+        switch (feedback)
         {
-            case CoinFeedbackKind.Depress:
+            case CoinFeedback.Depress:
                 _depressTimer = 0.12f;
                 _holdingGlow = false;
                 _targetOffset = Vector3.Zero;
                 break;
 
-            case CoinFeedbackKind.Flip:
+            case CoinFeedback.Flip:
                 _flipProgress = 0f;
                 _holdingGlow = false;
                 _targetOffset = Vector3.Zero;
                 break;
 
-            case CoinFeedbackKind.Glow:
+            case CoinFeedback.Glow:
                 _holdingGlow = true;
                 _material.Emission = GameTheme.Gold;
                 break;
 
-            case CoinFeedbackKind.FollowCursor:
+            case CoinFeedback.FollowCursor:
                 _holdingGlow = false;
                 _targetOffset = new Vector3(
                     Mathf.Clamp(dragOffsetPx.X * 0.004f, -0.9f, 0.9f),
