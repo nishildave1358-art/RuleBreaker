@@ -10,14 +10,16 @@ before the timer expires.
 
 ## Status
 
-**Phase 6 (Special Card system) complete** — all eight cards (Joker, Shield,
-Freeze, Chaos, Mirror, Echo, Time Warp, Rule Bomb) as data, with the hybrid
-auto/manual activation model, a three-slot loadout, single-use consumption,
-unused-card returns, all four acquisition channels, the earned-currency shop and
-a save/load round trip, covered by 383 passing tests. Phases 0–5 (foundation,
-Modifier Engine, turn loop, input, 100-rule library, evaluation/scoring/penalties)
-are also complete; modes and the procedural generator are next. See
-`docs/phase-0.md` through `docs/phase-6.md`.
+**Phase 7 (Modes, difficulty, procedural generation) complete** — all five game
+modes (Classic, Endless, Memory, Chaos, Hardcore), the 5×4 difficulty
+compatibility matrix, Boss Round streaming overrides, the constraint-enforced
+Endless/Chaos procedural generator (with depth gating, R-6 blue-trap exclusion,
+Memory store-before-recall, and Modifier Engine simulation), and all six R-11
+Chaos events, covered by 428 passing tests including a 10,000-sequence fuzz run.
+Phases 0–6 (foundation, Modifier Engine, turn loop, input, 100-rule library,
+evaluation/scoring/penalties, special cards) are also complete; the level
+authoring toolkit and example levels are next. See `docs/phase-0.md` through
+`docs/phase-7.md`.
 
 ## Tech Stack
 
@@ -30,7 +32,7 @@ are also complete; modes and the procedural generator are next. See
 ## Repository Layout
 
 ```
-src/RuleBreaker.Core/          Simulation core: models, Modifier Engine, turn systems, scoring, cards, content, theme
+src/RuleBreaker.Core/          Simulation core: models, Modifier Engine, turn systems, scoring, cards, generation, content, theme
 tests/RuleBreaker.Core.Tests/  xUnit suite for the core (GDD tables + 10k-run fuzz invariant)
 tools/RuleBreaker.Tools.LevelValidator/  CLI that validates rule and card content
 game/                          Godot 4 project (presentation layer placeholder)
