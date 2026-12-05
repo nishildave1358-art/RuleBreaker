@@ -10,15 +10,13 @@ before the timer expires.
 
 ## Status
 
-**Phase 9 (Presentation layer) complete** — functional 9-color `ThemePalette`,
-pure-core presentation view-models (`InstructionCardViewModel`,
-`ActiveRulesPanelViewModel` with 10+ rule prioritization, `TimerVisualState`,
-`LoadoutSlotViewModel`, `PenaltyPreviewTooltip`, `VfxCue`,
-`GamePresentationController`), and Godot 4.2 C# scenes/views (`WorldStage`
-fixed 38° camera, 3D `CoinView`, `InstructionCardView`, `HudView`,
-`FxOverlayView`) in `game/`, covered by 440 passing tests. Phases 0–8 are also
-complete; audio (Phase 10) is next. See `docs/phase-0.md` through
-`docs/phase-9.md`.
+**Phase 10 (Audio) complete** — 38 GDD SFX cues (`AudioCueCatalog`),
+`AudioDirector` (edge-triggered 20%/10% timer cues, softened Easy/Medium fake
+tones, distinct `IdentifierInverted` cue, dynamic `MusicState`), and Godot
+`AudioPlayerService` bus router + procedural placeholder synth, covered by 444
+passing tests. Phases 0–9 and 13 (all 100 levels) are also complete; menus,
+persistence, and settings (Phase 11) are next. See `docs/phase-0.md` through
+`docs/phase-10.md` and `docs/phase-13.md`.
 
 ## Tech Stack
 
