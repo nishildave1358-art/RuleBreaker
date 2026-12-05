@@ -1,0 +1,13 @@
+{
+  "levelId": 3,
+  "mode": "Classic",
+  "baseTimerSec": 6.5,
+  "script": [
+    { "atTurn": 1, "spawn": ["ACT_TAP_COIN"] },
+    { "atTurn": 2, "spawn": ["RST_DO_NOT_DOUBLE"] },
+    { "atTurn": 3, "spawn": ["ACT_DOUBLE_TAP_COIN"] },
+    { "atTurn": 4, "spawn": ["RST_DO_NOT_SWIPE"] },
+    { "atTurn": 5, "spawn": ["ACT_DRAG_COIN"] }
+  ],
+  "boss": null
+}

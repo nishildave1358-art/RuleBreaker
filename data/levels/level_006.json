@@ -1,0 +1,13 @@
+{
+  "levelId": 6,
+  "mode": "Classic",
+  "baseTimerSec": 5.8,
+  "script": [
+    { "atTurn": 1, "spawn": ["ACT_PRESS_COIN"] },
+    { "atTurn": 2, "spawn": ["RST_DO_NOT_HOLD"], "durationTurns": 2, "note": "Two-turn hold restriction" },
+    { "atTurn": 3, "spawn": ["ACT_HOLD_COIN"], "note": "Newer Action overrides active Restriction" },
+    { "atTurn": 4, "spawn": ["ACT_DOUBLE_CLICK_COIN"] },
+    { "atTurn": 5, "spawn": ["RST_NO_CLICK"] }
+  ],
+  "boss": null
+}
