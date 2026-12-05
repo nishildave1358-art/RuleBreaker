@@ -33,9 +33,12 @@ public sealed class GamePresentationController
 
     public bool IsHudVisible { get; private set; } = true;
     public bool IsRuleLogOpen { get; private set; }
+    public bool IsRecapOpen { get; private set; }
+    public LastTurnRecap? LastRecap { get; private set; }
 
     public PresentationSnapshot Snapshot =>
-        PresentationSnapshot.Capture(Session, CardSession, _initialLoadout, IsHudVisible, IsRuleLogOpen);
+        PresentationSnapshot.Capture(
+            Session, CardSession, _initialLoadout, IsHudVisible, IsRuleLogOpen, IsRecapOpen, LastRecap);
 
     public void PointerDown(double x, double y)
     {
@@ -82,6 +85,9 @@ public sealed class GamePresentationController
                 break;
             case UiCommand.ToggleRuleLog:
                 IsRuleLogOpen = !IsRuleLogOpen;
+                break;
+            case UiCommand.ShowReplay:
+                IsRecapOpen = !IsRecapOpen;
                 break;
             case UiCommand.PauseMenu:
                 if (Session.IsPaused) Session.Resume();
@@ -132,7 +138,10 @@ public sealed class GamePresentationController
             Session.ResolveAutoCardCheck();
 
         if (Session.LastSettlement is { } settlement)
+        {
             _vfxQueue.Add(VfxCue.FromSettlement(settlement));
+            LastRecap = LastTurnRecap.Capture(Session);
+        }
 
         if (Snapshot.ActiveRulesPanel.IdentifierStatus.IsInverted)
             _vfxQueue.Add(new VfxCue(VfxCueKind.IdentifierInversionShift, ThemePalette.BrightRed, "IDENTIFIER INVERTED"));

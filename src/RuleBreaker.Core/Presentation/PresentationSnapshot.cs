@@ -29,7 +29,9 @@ public sealed record PresentationSnapshot(
     PenaltyPreviewTooltip? PenaltyTooltip,
     bool IsHudVisible,
     bool IsRuleLogOpen,
-    IReadOnlyList<ShortcutHint> ShortcutBar)
+    IReadOnlyList<ShortcutHint> ShortcutBar,
+    bool IsRecapOpen = false,
+    LastTurnRecap? LastTurnRecap = null)
 {
     public static IReadOnlyList<ShortcutHint> DefaultShortcutBar { get; } = new[]
     {
@@ -45,7 +47,9 @@ public sealed record PresentationSnapshot(
         CardSession? cardSession = null,
         IReadOnlyList<CardDefinition>? initialLoadout = null,
         bool isHudVisible = true,
-        bool isRuleLogOpen = false)
+        bool isRuleLogOpen = false,
+        bool isRecapOpen = false,
+        LastTurnRecap? lastTurnRecap = null)
     {
         ArgumentNullException.ThrowIfNull(session);
 
@@ -96,6 +100,8 @@ public sealed record PresentationSnapshot(
             PenaltyTooltip: PenaltyPreviewTooltip.For(hud.Difficulty, currentCard),
             IsHudVisible: isHudVisible,
             IsRuleLogOpen: isRuleLogOpen,
-            ShortcutBar: DefaultShortcutBar);
+            ShortcutBar: DefaultShortcutBar,
+            IsRecapOpen: isRecapOpen,
+            LastTurnRecap: lastTurnRecap);
     }
 }
