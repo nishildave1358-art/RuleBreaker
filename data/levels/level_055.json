@@ -1,0 +1,52 @@
+{
+  "levelId": 55,
+  "mode": "Classic",
+  "baseTimerSec": 4.62,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_WORD"
+      ],
+      "screenValue": "MIRROR"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_LIE_NEXT_TWO"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_CLICK_RATE"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_CLICK_GOLD"
+      ],
+      "screenText": "RATED"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "RST_DO_NOT_GRIP"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_CLICK_RATE"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_SLOW_DRAG"
+      ]
+    }
+  ],
+  "boss": null
+}

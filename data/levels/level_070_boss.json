@@ -1,0 +1,63 @@
+{
+  "levelId": 70,
+  "mode": "Classic",
+  "baseTimerSec": 4.32,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_NUMBER"
+      ],
+      "screenValue": "9"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_REVERSE_NEXT"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_HOLD_EVEN"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_CLICK_GOLD"
+      ],
+      "screenText": "GOLD"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "RST_DO_NOT_SWIPE"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_CLICK_ODD"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_SWIPE_ACROSS"
+      ]
+    },
+    {
+      "atTurn": 8,
+      "spawn": [
+        "ACT_HOLD_COIN"
+      ]
+    }
+  ],
+  "boss": {
+    "enabled": true,
+    "turnsPerTier": 10,
+    "startingSpeed": "Medium",
+    "title": "The Memory Maze"
+  }
+}

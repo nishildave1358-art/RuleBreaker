@@ -1,0 +1,53 @@
+{
+  "levelId": 72,
+  "mode": "Memory",
+  "baseTimerSec": 4.28,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_NUMBER"
+      ],
+      "screenValue": "3"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_IGNORE_ACTIONS_TWO"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_HOLD_EVEN"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_SWIPE_THORN"
+      ],
+      "screenText": "THORN"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "RST_NOT_CLICK_THE_COIN"
+      ],
+      "durationTurns": 2
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_CLICK_ODD"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_HOLD_COIN"
+      ]
+    }
+  ],
+  "boss": null
+}

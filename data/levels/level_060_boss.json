@@ -1,0 +1,63 @@
+{
+  "levelId": 60,
+  "mode": "Classic",
+  "baseTimerSec": 4.52,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_WORD"
+      ],
+      "screenValue": "MIRROR"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_IGNORE_TRIGGERS_TWO"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_CLICK_RATE"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_DOUBLE_LANTERN"
+      ],
+      "screenText": "LANTERN"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "ACT_DOUBLE_TAP_COIN"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_CLICK_RATE"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_HOLD_COIN"
+      ]
+    },
+    {
+      "atTurn": 8,
+      "spawn": [
+        "ACT_TAP_COIN"
+      ]
+    }
+  ],
+  "boss": {
+    "enabled": true,
+    "turnsPerTier": 10,
+    "startingSpeed": "Medium",
+    "title": "The Fading Echo"
+  }
+}

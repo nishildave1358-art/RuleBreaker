@@ -1,0 +1,53 @@
+{
+  "levelId": 61,
+  "mode": "Classic",
+  "baseTimerSec": 4.5,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_COLOR"
+      ],
+      "screenValue": "Blue"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_IGNORE_NEXT"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_CLICK_BLUE"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_DOUBLE_LANTERN"
+      ],
+      "screenText": "RATED"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "RST_NO_DRAGGING"
+      ],
+      "durationTurns": 2
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_CLICK_BLUE"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_DOUBLE_CLICK_COIN"
+      ]
+    }
+  ],
+  "boss": null
+}

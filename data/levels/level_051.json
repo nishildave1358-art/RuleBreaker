@@ -1,0 +1,52 @@
+{
+  "levelId": 51,
+  "mode": "Memory",
+  "baseTimerSec": 4.7,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_WORD"
+      ],
+      "screenValue": "RATE"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_REVERSE_THREE"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_CLICK_RATE"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_DOUBLE_LANTERN"
+      ],
+      "screenText": "LANTERN"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "ACT_DOUBLE_CLICK_COIN"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_CLICK_RATE"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_PRESS_COIN"
+      ]
+    }
+  ],
+  "boss": null
+}

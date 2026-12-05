@@ -1,0 +1,52 @@
+{
+  "levelId": 54,
+  "mode": "Memory",
+  "baseTimerSec": 4.64,
+  "script": [
+    {
+      "atTurn": 1,
+      "spawn": [
+        "MEM_REMEMBER_SYMBOL"
+      ],
+      "screenValue": "Star"
+    },
+    {
+      "atTurn": 2,
+      "spawn": [
+        "MOD_REVERSE_NEXT"
+      ]
+    },
+    {
+      "atTurn": 3,
+      "spawn": [
+        "MEM_CLICK_NOT_STAR"
+      ]
+    },
+    {
+      "atTurn": 4,
+      "spawn": [
+        "TRG_DOUBLE_SEVEN"
+      ],
+      "screenText": "SEVEN"
+    },
+    {
+      "atTurn": 5,
+      "spawn": [
+        "ACT_GRIP_COIN"
+      ]
+    },
+    {
+      "atTurn": 6,
+      "spawn": [
+        "MEM_HOLD_STAR"
+      ]
+    },
+    {
+      "atTurn": 7,
+      "spawn": [
+        "ACT_CLICK_GOLD"
+      ]
+    }
+  ],
+  "boss": null
+}
