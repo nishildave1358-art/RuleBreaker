@@ -10,12 +10,12 @@ before the timer expires.
 
 ## Status
 
-**Phase 12 (Online leaderboards) complete** — per-tier `LeaderboardBoardId`
-(principle 33), SHA-256 `RunDigest` sanity checks, offline-resilient
-`LeaderboardClient` with persisted queue/retry, and `ILeaderboardBackend` port,
-covered by 450 passing tests. Phases 0–13 are complete; balance/economy tuning
-(Phase 14) and final compliance/release prep (Phase 15) are next. See
-`docs/phase-0.md` through `docs/phase-13.md`.
+**Phase 14 (Balance & economy pass) complete** — pinned `BalanceManifest.V1`
+(score, currency earn/spend, drop rates, streaming escalation, Memory window,
+Boss cadence, card params, gesture thresholds), opt-in `BalanceTelemetry`, and
+17-cell Mode × Difficulty playtest verification, covered by 454 passing tests.
+Phases 0–14 are complete; final 80-principle compliance and release prep
+(Phase 15) are next. See `docs/phase-0.md` through `docs/phase-14.md`.
 
 ## Tech Stack
 
