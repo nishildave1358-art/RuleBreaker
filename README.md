@@ -10,12 +10,14 @@ before the timer expires.
 
 ## Status
 
-**Phase 14 (Balance & economy pass) complete** — pinned `BalanceManifest.V1`
-(score, currency earn/spend, drop rates, streaming escalation, Memory window,
-Boss cadence, card params, gesture thresholds), opt-in `BalanceTelemetry`, and
-17-cell Mode × Difficulty playtest verification, covered by 454 passing tests.
-Phases 0–14 are complete; final 80-principle compliance and release prep
-(Phase 15) are next. See `docs/phase-0.md` through `docs/phase-14.md`.
+**V1.0.0 Release Candidate — All Phases (0–15) complete** — pure deterministic
+simulation core (`RuleBreaker.Core`), 100-rule library, 8 Special Cards, all 5
+game modes with compatibility matrix, Endless/Chaos procedural generator (10k
+fuzz verified), 100 hand-crafted levels + 10 Boss Rounds, Godot 4.7.2 (.NET) 2.5D
+presentation, 38-cue audio director + bus synth, menus/atomic persistence,
+per-tier online leaderboards, pinned `BalanceManifest.V1`, and 80-principle
+compliance sweep, covered by 458 passing tests. See `docs/phase-0.md` through
+`docs/phase-15.md` and `docs/compliance-matrix.md`.
 
 ## Tech Stack
 
@@ -28,12 +30,13 @@ Phases 0–14 are complete; final 80-principle compliance and release prep
 ## Repository Layout
 
 ```
-src/RuleBreaker.Core/          Simulation core: models, Modifier Engine, turn systems, scoring, cards, generation, content, theme
+src/RuleBreaker.Core/          Simulation core: models, Modifier Engine, turn systems, scoring, cards, generation, levels, audio, presentation, meta, persistence, leaderboards, theme
 tests/RuleBreaker.Core.Tests/  xUnit suite for the core (GDD tables + 10k-run fuzz invariant)
 tools/RuleBreaker.Tools.LevelValidator/  CLI that validates rule and card content
 game/                          Godot 4 project (presentation layer placeholder)
 data/rules/                    Rule definitions (JSON)
 data/cards/                    Special Card definitions (JSON)
+data/levels/                   Hand-crafted Levels 1–100 + 10 Boss Rounds (JSON)
 docs/                          Per-phase development documentation
 ```
 
