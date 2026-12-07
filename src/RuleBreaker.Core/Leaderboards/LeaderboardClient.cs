@@ -143,7 +143,11 @@ public sealed class InMemoryLeaderboardBackend : ILeaderboardBackend
     public Task<bool> SubmitAsync(LeaderboardSubmission submission, CancellationToken cancellationToken = default)
     {
         if (!IsOnline) return Task.FromResult(false);
-        if (!submission.Digest.IsValid()) return Task.FromResult(false);
+        if (!submission.Digest.IsValid()
+            || submission.Digest.Score != submission.Score
+            || submission.Digest.Mode != submission.Board.Mode
+            || submission.Digest.Difficulty != submission.Board.Difficulty)
+            return Task.FromResult(false);
 
         if (!_boards.TryGetValue(submission.Board.Key, out var players))
         {
