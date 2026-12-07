@@ -10,14 +10,12 @@ before the timer expires.
 
 ## Status
 
-**Phase 11 (Meta: menus, persistence, settings) complete** — atomic
-`ProfileStore` with `.bak` corruption recovery, `MetaController` state machine
-(mode/difficulty compatibility gating, sequential level unlocks, max-3 deck
-selection, earned-currency shop, settings, leaderboard shell), `LastTurnRecap`
-(`R` key, R-3), and Godot `MetaMenuView`, covered by 447 passing tests. Phases
-0–10 and 13 (all 100 levels) are also complete; online leaderboards (Phase 12)
-are next. See `docs/phase-0.md` through `docs/phase-11.md` and
-`docs/phase-13.md`.
+**Phase 12 (Online leaderboards) complete** — per-tier `LeaderboardBoardId`
+(principle 33), SHA-256 `RunDigest` sanity checks, offline-resilient
+`LeaderboardClient` with persisted queue/retry, and `ILeaderboardBackend` port,
+covered by 450 passing tests. Phases 0–13 are complete; balance/economy tuning
+(Phase 14) and final compliance/release prep (Phase 15) are next. See
+`docs/phase-0.md` through `docs/phase-13.md`.
 
 ## Tech Stack
 
