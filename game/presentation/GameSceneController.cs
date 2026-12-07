@@ -23,6 +23,7 @@ public partial class GameSceneController : Node
     private HudView _hud = null!;
     private FxOverlayView _fx = null!;
     private AudioPlayerService _audio = null!;
+    private MetaMenuView _overlay = null!;
 
     private GamePresentationController _controller = null!;
     private ProceduralSessionDriver _driver = null!;
@@ -38,12 +39,16 @@ public partial class GameSceneController : Node
         _hud = new HudView();
         _fx = new FxOverlayView();
         _audio = new AudioPlayerService();
+        _overlay = new MetaMenuView();
 
         AddChild(_world);
         AddChild(_coin);
         AddChild(_hud);
         AddChild(_fx);
         AddChild(_audio);
+        AddChild(_overlay);
+
+        _overlay.RestartRequested += RestartRun;
 
         _hud.LoadoutSlotClicked += slot =>
         {
@@ -114,6 +119,15 @@ public partial class GameSceneController : Node
         _world.SetStreamingTension(snapshot.Timer.StreamingTensionIntensity);
         _fx.SetStreamingTension(snapshot.Timer.StreamingTensionIntensity);
         _hud.Render(snapshot);
+
+        if (snapshot.Hud.IsGameOver)
+            _overlay.ShowGameOver(snapshot.Hud.Score, snapshot.Hud.TurnNumber);
+        else if (snapshot.Hud.IsPaused)
+            _overlay.ShowPause(true);
+        else if (snapshot.IsRecapOpen)
+            _overlay.ShowRecap(snapshot.LastTurnRecap, true);
+        else
+            _overlay.ShowPause(false);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -140,10 +154,18 @@ public partial class GameSceneController : Node
         else if (@event is InputEventKey key && key.Pressed && !key.Echo)
         {
             var mapped = MapKey(key.Keycode);
+            if (mapped == KeyboardShortcut.Enter && _controller.Session.IsGameOver)
+            {
+                RestartRun();
+                return;
+            }
+
             if (mapped is { } shortcut)
                 _controller.HandleKeyboardShortcut(shortcut);
         }
     }
+
+    private void RestartRun() => GetTree().ReloadCurrentScene();
 
     private static KeyboardShortcut? MapKey(Key key) => key switch
     {

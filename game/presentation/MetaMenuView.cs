@@ -17,6 +17,9 @@ public partial class MetaMenuView : CanvasLayer
     private PanelContainer _panel = null!;
     private Label _title = null!;
     private Label _body = null!;
+    private Button _restartButton = null!;
+
+    public event Action? RestartRequested;
 
     public override void _Ready()
     {
@@ -50,11 +53,21 @@ public partial class MetaMenuView : CanvasLayer
         _body.AddThemeFontSizeOverride("font_size", 16);
         _body.AddThemeColorOverride("font_color", GameTheme.White);
         box.AddChild(_body);
+
+        _restartButton = new Button
+        {
+            Text = "PLAY AGAIN / RESTART",
+            CustomMinimumSize = new Vector2(240, 44),
+            Visible = false,
+        };
+        _restartButton.Pressed += () => RestartRequested?.Invoke();
+        box.AddChild(_restartButton);
     }
 
     public void ShowRecap(LastTurnRecap? recap, bool visible)
     {
         _panel.Visible = visible;
+        _restartButton.Visible = false;
         if (!visible) return;
 
         _title.Text = "LAST TURN RECAP [R]";
@@ -71,10 +84,19 @@ public partial class MetaMenuView : CanvasLayer
     public void ShowPause(bool visible)
     {
         _panel.Visible = visible;
+        _restartButton.Visible = visible;
         if (!visible) return;
 
         _title.Text = "PAUSED [ESC]";
-        _body.Text = "Timers, streaming, and rule countdowns are frozen.\nPress [Esc] to resume.";
+        _body.Text = "Timers, streaming, and rule countdowns are frozen.\nPress [Esc] to resume or click Restart below.";
+    }
+
+    public void ShowGameOver(int finalScore, int turnsSurvived)
+    {
+        _panel.Visible = true;
+        _restartButton.Visible = true;
+        _title.Text = "GAME OVER";
+        _body.Text = $"Final Score: {finalScore}\nTurns Survived: {turnsSurvived}\n\nClick below or press [Enter] to restart.";
     }
 
     public void ShowMetaSummary(MetaController meta)
