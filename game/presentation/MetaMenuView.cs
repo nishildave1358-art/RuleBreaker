@@ -8,70 +8,139 @@ using RuleBreaker.Core.Systems;
 using RuleBreaker.Game.Theme;
 
 /// <summary>
-/// Godot UI shell for all Phase 11 meta screens (Main Menu, Mode/Difficulty
-/// Select with compatibility greying, Level Select, Deck Select, Collection,
-/// Shop, Settings, Pause, Game Over, Last-Turn Recap, and Leaderboard shell).
+/// Full clickable Godot UI for all Phase 11 meta screens (Main Menu, Mode
+/// Select, Difficulty Select with compatibility-matrix greying, Level Select
+/// 1–100, Pre-Session Deck Selection, Collection, Shop, and F1 Settings), plus
+/// Pause, Game Over, and R-key Last-Turn Recap overlays.
 /// </summary>
 public partial class MetaMenuView : CanvasLayer
 {
+    public const string SettingAudioMuted = "audioMuted";
+    public const string SettingPenaltyTooltip = "penaltyTooltip";
+
     private PanelContainer _panel = null!;
     private Label _title = null!;
-    private Label _body = null!;
-    private Button _restartButton = null!;
+    private Label _subtitle = null!;
+    private ScrollContainer _scroll = null!;
+    private VBoxContainer _content = null!;
 
+    public event Action? StartRunRequested;
     public event Action? RestartRequested;
+    public event Action? ResumeRequested;
+    public event Action? MainMenuRequested;
+    public event Action<string>? SettingToggled;
 
     public override void _Ready()
     {
-        _panel = new PanelContainer { CustomMinimumSize = new Vector2(680, 420), Visible = false };
+        _panel = new PanelContainer
+        {
+            CustomMinimumSize = new Vector2(820, 600),
+            Visible = false,
+        };
         _panel.SetAnchorsPreset(Control.LayoutPreset.Center);
         _panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
         {
-            BgColor = new Color(GameTheme.NearBlack.R, GameTheme.NearBlack.G, GameTheme.NearBlack.B, 0.96f),
+            BgColor = new Color(GameTheme.NearBlack.R, GameTheme.NearBlack.G, GameTheme.NearBlack.B, 0.97f),
             BorderColor = GameTheme.Gold,
             BorderWidthLeft = 2,
             BorderWidthRight = 2,
             BorderWidthTop = 2,
             BorderWidthBottom = 2,
-            ContentMarginLeft = 24,
-            ContentMarginRight = 24,
-            ContentMarginTop = 20,
-            ContentMarginBottom = 20,
+            CornerRadiusTopLeft = 8,
+            CornerRadiusTopRight = 8,
+            CornerRadiusBottomLeft = 8,
+            CornerRadiusBottomRight = 8,
+            ContentMarginLeft = 28,
+            ContentMarginRight = 28,
+            ContentMarginTop = 22,
+            ContentMarginBottom = 22,
         });
         AddChild(_panel);
 
-        var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", 12);
-        _panel.AddChild(box);
+        var outer = new VBoxContainer();
+        outer.AddThemeConstantOverride("separation", 12);
+        _panel.AddChild(outer);
 
-        _title = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-        _title.AddThemeFontSizeOverride("font_size", 26);
-        _title.AddThemeColorOverride("font_color", GameTheme.Gold);
-        box.AddChild(_title);
+        _title = MakeLabel(26, GameTheme.Gold, HorizontalAlignment.Center);
+        outer.AddChild(_title);
 
-        _body = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _body.AddThemeFontSizeOverride("font_size", 16);
-        _body.AddThemeColorOverride("font_color", GameTheme.White);
-        box.AddChild(_body);
+        _subtitle = MakeLabel(15, GameTheme.Amber, HorizontalAlignment.Center);
+        _subtitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        outer.AddChild(_subtitle);
 
-        _restartButton = new Button
+        _scroll = new ScrollContainer
         {
-            Text = "PLAY AGAIN / RESTART",
-            CustomMinimumSize = new Vector2(240, 44),
-            Visible = false,
+            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
+            CustomMinimumSize = new Vector2(760, 440),
         };
-        _restartButton.Pressed += () => RestartRequested?.Invoke();
-        box.AddChild(_restartButton);
+        outer.AddChild(_scroll);
+
+        _content = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        _content.AddThemeConstantOverride("separation", 10);
+        _scroll.AddChild(_content);
+    }
+
+    public void HideOverlay() => _panel.Visible = false;
+
+    public void RenderScreen(MetaController meta, bool inActiveRun = false)
+    {
+        ArgumentNullException.ThrowIfNull(meta);
+
+        if (meta.CurrentScreen == MetaScreen.InGame)
+        {
+            _panel.Visible = false;
+            return;
+        }
+
+        _panel.Visible = true;
+        ClearContent();
+
+        switch (meta.CurrentScreen)
+        {
+            case MetaScreen.MainMenu:
+                RenderMainMenu(meta);
+                break;
+            case MetaScreen.ModeSelect:
+                RenderModeSelect(meta);
+                break;
+            case MetaScreen.DifficultySelect:
+                RenderDifficultySelect(meta);
+                break;
+            case MetaScreen.LevelSelect:
+                RenderLevelSelect(meta);
+                break;
+            case MetaScreen.DeckSelect:
+                RenderDeckSelect(meta);
+                break;
+            case MetaScreen.Collection:
+                RenderCollection(meta);
+                break;
+            case MetaScreen.Shop:
+                RenderShop(meta);
+                break;
+            case MetaScreen.Settings:
+                RenderSettings(meta, inActiveRun);
+                break;
+            default:
+                RenderMainMenu(meta);
+                break;
+        }
     }
 
     public void ShowRecap(LastTurnRecap? recap, bool visible)
     {
-        _panel.Visible = visible;
-        _restartButton.Visible = false;
-        if (!visible) return;
+        if (!visible)
+        {
+            _panel.Visible = false;
+            return;
+        }
 
+        _panel.Visible = true;
+        ClearContent();
         _title.Text = "LAST TURN RECAP [R]";
-        _body.Text = recap is null
+        _subtitle.Text = "Snapshot of the most recently evaluated turn";
+
+        var text = recap is null
             ? "No evaluated turn yet."
             : $"Turn #{recap.TurnNumber}: {recap.InstructionText}\n" +
               $"Active Rules: {(recap.ActiveRuleTexts.Count == 0 ? "None" : string.Join(", ", recap.ActiveRuleTexts))}\n" +
@@ -79,38 +148,333 @@ public partial class MetaMenuView : CanvasLayer
               $"Your Action: {recap.PlayerAction}\n" +
               $"Outcome: {recap.OutcomeKind} (Penalty: {recap.Penalty}, +{recap.ScoreAwarded} pts)" +
               (recap.AbsorbedByCardId is not null ? $"\nAbsorbed By: {recap.AbsorbedByCardId}" : string.Empty);
+
+        var body = MakeLabel(16, GameTheme.White);
+        body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        body.Text = text;
+        _content.AddChild(body);
     }
 
-    public void ShowPause(bool visible)
-    {
-        _panel.Visible = visible;
-        _restartButton.Visible = visible;
-        if (!visible) return;
-
-        _title.Text = "PAUSED [ESC]";
-        _body.Text = "Timers, streaming, and rule countdowns are frozen.\nPress [Esc] to resume or click Restart below.";
-    }
-
-    public void ShowGameOver(int finalScore, int turnsSurvived)
+    public void ShowPause()
     {
         _panel.Visible = true;
-        _restartButton.Visible = true;
-        _title.Text = "GAME OVER";
-        _body.Text = $"Final Score: {finalScore}\nTurns Survived: {turnsSurvived}\n\nClick below or press [Enter] to restart.";
+        ClearContent();
+        _title.Text = "PAUSED [ESC]";
+        _subtitle.Text = "Timers, streaming, and rule countdowns are frozen.";
+
+        AddActionButton("RESUME [ESC]", () => ResumeRequested?.Invoke(), GameTheme.Gold);
+        AddActionButton("SETTINGS [F1]", () => SettingToggled?.Invoke("openSettings"));
+        AddActionButton("RESTART RUN", () => RestartRequested?.Invoke());
+        AddActionButton("MAIN MENU", () => MainMenuRequested?.Invoke());
     }
 
-    public void ShowMetaSummary(MetaController meta)
+    public void ShowGameOver(int finalScore, int turnsSurvived, bool cleared)
     {
-        _panel.Visible = meta.CurrentScreen != MetaScreen.InGame;
-        if (!_panel.Visible) return;
+        _panel.Visible = true;
+        ClearContent();
+        _title.Text = cleared ? "LEVEL COMPLETE!" : "GAME OVER";
+        _title.AddThemeColorOverride("font_color", cleared ? GameTheme.Gold : GameTheme.BrightRed);
+        _subtitle.Text = $"Final Score: {finalScore}   ·   Turns Survived: {turnsSurvived}";
 
-        _title.Text = meta.CurrentScreen.ToString().ToUpperInvariant();
-        var allowed = string.Join(", ", ModeRules.AllowedDifficulties(meta.SelectedMode));
-        _body.Text =
-            $"Mode: {meta.SelectedMode} (Allowed: {allowed})\n" +
-            $"Difficulty: {meta.SelectedDifficulty}\n" +
-            $"Unlocked Level: {meta.UnlockedLevelMax}/100\n" +
-            $"Currency: {meta.Collection.Currency}\n" +
-            $"Deck ({meta.SelectedDeck.Count}/3): {(meta.SelectedDeck.Count == 0 ? "Empty" : string.Join(", ", meta.SelectedDeck))}";
+        AddActionButton("PLAY AGAIN [ENTER]", () => RestartRequested?.Invoke(), GameTheme.Gold);
+        AddActionButton("MAIN MENU", () => MainMenuRequested?.Invoke());
+    }
+
+    // ── Meta Screens ────────────────────────────────────────────────────────────
+    private void RenderMainMenu(MetaController meta)
+    {
+        _title.AddThemeColorOverride("font_color", GameTheme.Gold);
+        _title.Text = "RULEBREAKER: THE COIN PARADOX";
+
+        var levelLabel = ModeRules.UsesProceduralGeneration(meta.SelectedMode)
+            ? "Procedural"
+            : $"Level {meta.SelectedLevelId} (Unlocked 1–{meta.UnlockedLevelMax})";
+        _subtitle.Text =
+            $"{meta.SelectedMode} · {meta.SelectedDifficulty} · {levelLabel} · Currency: {meta.Collection.Currency} · Deck: {meta.SelectedDeck.Count}/3";
+
+        AddActionButton("PLAY", () => StartRunRequested?.Invoke(), GameTheme.Gold);
+        AddActionButton($"MODE SELECT ({meta.SelectedMode})", () => { meta.NavigateTo(MetaScreen.ModeSelect); RenderScreen(meta); });
+        AddActionButton($"DIFFICULTY SELECT ({meta.SelectedDifficulty})", () => { meta.NavigateTo(MetaScreen.DifficultySelect); RenderScreen(meta); });
+        AddActionButton($"LEVEL SELECT ({levelLabel})", () => { meta.NavigateTo(MetaScreen.LevelSelect); RenderScreen(meta); });
+        AddActionButton($"DECK SELECT ({meta.SelectedDeck.Count}/3)", () => { meta.NavigateTo(MetaScreen.DeckSelect); RenderScreen(meta); });
+        AddActionButton($"COLLECTION ({meta.Collection.TotalCopies} cards)", () => { meta.NavigateTo(MetaScreen.Collection); RenderScreen(meta); });
+        AddActionButton($"SHOP (Currency: {meta.Collection.Currency})", () => { meta.NavigateTo(MetaScreen.Shop); RenderScreen(meta); });
+        AddActionButton("SETTINGS [F1]", () => { meta.NavigateTo(MetaScreen.Settings); RenderScreen(meta); });
+    }
+
+    private void RenderModeSelect(MetaController meta)
+    {
+        _title.Text = "MODE SELECT";
+        _subtitle.Text = $"Current Mode: {meta.SelectedMode}";
+
+        var descriptions = new Dictionary<GameMode, string>
+        {
+            [GameMode.Classic] = "Turn-Based · Hand-crafted Levels 1–100 + Boss Rounds",
+            [GameMode.Endless] = "Streaming (escalating) · Procedural generator · Score drops",
+            [GameMode.Memory] = "Turn-Based · +50% Activation Window · No Nightmare",
+            [GameMode.Chaos] = "Streaming · Procedural + R-11 Random Events · No Easy",
+            [GameMode.Hardcore] = "1 Life · Expiry fatal · Boss-only streaming · No Easy",
+        };
+
+        foreach (var mode in ModeRules.All)
+        {
+            var selected = mode == meta.SelectedMode ? " [SELECTED]" : string.Empty;
+            AddActionButton(
+                $"{mode}{selected} — {descriptions[mode]}",
+                () =>
+                {
+                    meta.SelectMode(mode);
+                    meta.NavigateTo(MetaScreen.DifficultySelect);
+                    RenderScreen(meta);
+                },
+                mode == meta.SelectedMode ? GameTheme.Gold : GameTheme.White);
+        }
+
+        AddActionButton("BACK TO MAIN MENU", () => { meta.NavigateTo(MetaScreen.MainMenu); RenderScreen(meta); });
+    }
+
+    private void RenderDifficultySelect(MetaController meta)
+    {
+        _title.Text = $"DIFFICULTY SELECT ({meta.SelectedMode})";
+        _subtitle.Text = "Incompatible Mode × Difficulty combinations are disabled per GDD.";
+
+        foreach (var tier in DifficultyRules.All)
+        {
+            var compatible = ModeRules.IsCompatible(meta.SelectedMode, tier);
+            var mult = tier.Multiplier();
+            var label = compatible
+                ? $"{tier} ({mult:0.0}x Timer){(tier == meta.SelectedDifficulty ? " [SELECTED]" : string.Empty)}"
+                : $"{tier} ({mult:0.0}x) — INCOMPATIBLE WITH {meta.SelectedMode.ToString().ToUpperInvariant()}";
+
+            var btn = AddActionButton(
+                label,
+                () =>
+                {
+                    meta.TrySelectDifficulty(tier);
+                    RenderScreen(meta);
+                },
+                compatible ? (tier == meta.SelectedDifficulty ? GameTheme.Gold : GameTheme.White) : GameTheme.MutedGrey);
+
+            btn.Disabled = !compatible;
+        }
+
+        AddActionButton("BACK TO MAIN MENU", () => { meta.NavigateTo(MetaScreen.MainMenu); RenderScreen(meta); });
+    }
+
+    private void RenderLevelSelect(MetaController meta)
+    {
+        _title.Text = "LEVEL SELECT (1–100)";
+        _subtitle.Text = $"Unlocked up to Level {meta.UnlockedLevelMax} · Selected: Level {meta.SelectedLevelId}";
+
+        var grid = new GridContainer { Columns = 10 };
+        grid.AddThemeConstantOverride("h_separation", 6);
+        grid.AddThemeConstantOverride("v_separation", 6);
+        _content.AddChild(grid);
+
+        for (var lvl = 1; lvl <= 100; lvl++)
+        {
+            var levelId = lvl;
+            var unlocked = levelId <= meta.UnlockedLevelMax;
+            var isBoss = levelId % 10 == 0;
+            var isSelected = levelId == meta.SelectedLevelId;
+
+            var btn = new Button
+            {
+                Text = isBoss ? $"B{levelId}" : levelId.ToString(),
+                CustomMinimumSize = new Vector2(66, 38),
+                Disabled = !unlocked,
+            };
+            btn.AddThemeColorOverride(
+                "font_color",
+                !unlocked
+                    ? GameTheme.MutedGrey
+                    : isSelected
+                        ? GameTheme.Gold
+                        : isBoss
+                            ? GameTheme.Amber
+                            : GameTheme.White);
+
+            btn.Pressed += () =>
+            {
+                if (meta.TrySelectLevel(levelId))
+                    RenderScreen(meta);
+            };
+            grid.AddChild(btn);
+        }
+
+        AddActionButton("PLAY SELECTED LEVEL", () => StartRunRequested?.Invoke(), GameTheme.Gold);
+        AddActionButton("BACK TO MAIN MENU", () => { meta.NavigateTo(MetaScreen.MainMenu); RenderScreen(meta); });
+    }
+
+    private void RenderDeckSelect(MetaController meta)
+    {
+        _title.Text = $"PRE-SESSION DECK ({meta.SelectedDeck.Count}/{CardLoadout.MaxSlots})";
+        _subtitle.Text = "Select up to 3 cards from your collection. Unused cards return after the run.";
+
+        var loadoutHeader = MakeLabel(16, GameTheme.Gold);
+        loadoutHeader.Text = "CURRENT LOADOUT:";
+        _content.AddChild(loadoutHeader);
+
+        if (meta.SelectedDeck.Count == 0)
+        {
+            _content.AddChild(MakeLabel(14, GameTheme.MutedGrey, "  (No cards selected)"));
+        }
+        else
+        {
+            for (var i = 0; i < meta.SelectedDeck.Count; i++)
+            {
+                var idx = i;
+                var id = meta.SelectedDeck[i];
+                var def = meta.CardLibrary.FirstOrDefault(c => c.Id == id);
+                AddActionButton($"Slot {i + 1}: {def?.Name ?? id} — [REMOVE]", () =>
+                {
+                    var next = meta.SelectedDeck.ToList();
+                    next.RemoveAt(idx);
+                    meta.SetDeck(next);
+                    RenderScreen(meta);
+                }, GameTheme.Amber);
+            }
+        }
+
+        var ownedHeader = MakeLabel(16, GameTheme.White);
+        ownedHeader.Text = "OWNED CARDS:";
+        _content.AddChild(ownedHeader);
+
+        foreach (var card in meta.CardLibrary)
+        {
+            var owned = meta.Collection.CountOf(card.Id);
+            var slotted = meta.SelectedDeck.Count(id => string.Equals(id, card.Id, StringComparison.OrdinalIgnoreCase));
+            var canAdd = meta.SelectedDeck.Count < CardLoadout.MaxSlots && slotted < owned;
+
+            var btn = AddActionButton(
+                $"{card.Name} [{card.Activation}] · Owned: {owned} · Slotted: {slotted} — {(canAdd ? "+ ADD" : owned == 0 ? "NONE OWNED" : "MAX/SLOTTED")}",
+                () =>
+                {
+                    var next = meta.SelectedDeck.ToList();
+                    next.Add(card.Id);
+                    meta.SetDeck(next);
+                    RenderScreen(meta);
+                },
+                canAdd ? GameTheme.White : GameTheme.MutedGrey);
+            btn.Disabled = !canAdd;
+        }
+
+        AddActionButton("CLEAR DECK", () => { meta.SetDeck(Array.Empty<string>()); RenderScreen(meta); });
+        AddActionButton("BACK TO MAIN MENU", () => { meta.NavigateTo(MetaScreen.MainMenu); RenderScreen(meta); });
+    }
+
+    private void RenderCollection(MetaController meta)
+    {
+        _title.Text = "CARD COLLECTION";
+        _subtitle.Text = $"Distinct Owned: {meta.Collection.DistinctCards}/{meta.CardLibrary.Count} · Total Copies: {meta.Collection.TotalCopies}";
+
+        foreach (var card in meta.CardLibrary)
+        {
+            var owned = meta.Collection.CountOf(card.Id);
+            var lbl = MakeLabel(15, owned > 0 ? GameTheme.White : GameTheme.MutedGrey);
+            lbl.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            lbl.Text = $"{card.Name} (x{owned}) [{card.Activation} · {card.Rarity}] — {card.Description} (FX: {card.VisualCue})";
+            _content.AddChild(lbl);
+        }
+
+        AddActionButton("BACK TO MAIN MENU", () => { meta.NavigateTo(MetaScreen.MainMenu); RenderScreen(meta); });
+    }
+
+    private void RenderShop(MetaController meta)
+    {
+        _title.Text = "CARD SHOP (EARNED CURRENCY ONLY)";
+        _subtitle.Text = $"Available Balance: {meta.Collection.Currency}";
+
+        foreach (var card in meta.CardLibrary)
+        {
+            var price = CurrencyRules.PriceFor(card.Rarity);
+            var owned = meta.Collection.CountOf(card.Id);
+            var canAfford = meta.Collection.Currency >= price;
+
+            var btn = AddActionButton(
+                $"BUY {card.Name} [{card.Rarity} · {card.Activation}] — {price} Currency (Owned: {owned})",
+                () =>
+                {
+                    meta.PurchaseCard(card.Id);
+                    RenderScreen(meta);
+                },
+                canAfford ? GameTheme.Gold : GameTheme.MutedGrey);
+            btn.Disabled = !canAfford;
+        }
+
+        AddActionButton("BACK TO MAIN MENU", () => { meta.NavigateTo(MetaScreen.MainMenu); RenderScreen(meta); });
+    }
+
+    private void RenderSettings(MetaController meta, bool inActiveRun)
+    {
+        _title.Text = "SETTINGS [F1]";
+        _subtitle.Text = "Preferences save automatically to your profile.";
+
+        var muted = meta.GetBoolSetting(SettingAudioMuted, defaultValue: false);
+        var tooltipOn = meta.GetBoolSetting(SettingPenaltyTooltip, defaultValue: true);
+
+        AddActionButton(
+            $"Audio Master: {(muted ? "MUTED" : "ON")}",
+            () =>
+            {
+                meta.ToggleBoolSetting(SettingAudioMuted, defaultValue: false);
+                SettingToggled?.Invoke(SettingAudioMuted);
+                RenderScreen(meta, inActiveRun);
+            },
+            muted ? GameTheme.BrightRed : GameTheme.Gold);
+
+        AddActionButton(
+            $"Easy/Medium Penalty Preview Tooltip: {(tooltipOn ? "ON" : "OFF")}",
+            () =>
+            {
+                meta.ToggleBoolSetting(SettingPenaltyTooltip, defaultValue: true);
+                SettingToggled?.Invoke(SettingPenaltyTooltip);
+                RenderScreen(meta, inActiveRun);
+            });
+
+        AddActionButton(
+            inActiveRun ? "CLOSE SETTINGS [F1]" : "BACK TO MAIN MENU",
+            () =>
+            {
+                if (inActiveRun)
+                {
+                    SettingToggled?.Invoke("closeSettings");
+                }
+                else
+                {
+                    meta.NavigateTo(MetaScreen.MainMenu);
+                    RenderScreen(meta);
+                }
+            },
+            GameTheme.Gold);
+    }
+
+    private void ClearContent()
+    {
+        foreach (var child in _content.GetChildren())
+            child.QueueFree();
+    }
+
+    private Button AddActionButton(string text, Action onPressed, Color? color = null)
+    {
+        var btn = new Button
+        {
+            Text = text,
+            CustomMinimumSize = new Vector2(0, 42),
+            Alignment = HorizontalAlignment.Left,
+        };
+        btn.AddThemeFontSizeOverride("font_size", 16);
+        btn.AddThemeColorOverride("font_color", color ?? GameTheme.White);
+        btn.Pressed += onPressed;
+        _content.AddChild(btn);
+        return btn;
+    }
+
+    private static Label MakeLabel(int fontSize, Color color, HorizontalAlignment align = HorizontalAlignment.Left)
+    {
+        var label = new Label { HorizontalAlignment = align };
+        label.AddThemeFontSizeOverride("font_size", fontSize);
+        label.AddThemeColorOverride("font_color", color);
+        return label;
     }
 }
