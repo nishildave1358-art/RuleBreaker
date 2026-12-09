@@ -41,6 +41,7 @@ public partial class HudView : CanvasLayer
     private Label _ruleLogBody = null!;
     private bool _cardHovered;
 
+    public bool TooltipEnabled { get; set; } = true;
     public InstructionCardView CardView { get; private set; } = null!;
 
     public event Action<int>? LoadoutSlotClicked;
@@ -64,6 +65,8 @@ public partial class HudView : CanvasLayer
         BuildBottomBar(outer);
         BuildRuleLogOverlay();
     }
+
+    public void SetMenuMode(bool inMenu) => _root.Visible = !inMenu;
 
     public void Render(PresentationSnapshot snapshot)
     {
@@ -295,7 +298,7 @@ public partial class HudView : CanvasLayer
 
     private void RenderTooltip(PenaltyPreviewTooltip? tooltip)
     {
-        _tooltipPanel.Visible = _cardHovered && tooltip is not null;
+        _tooltipPanel.Visible = TooltipEnabled && _cardHovered && tooltip is not null;
         if (tooltip is not null)
             _tooltipLabel.Text = $"{tooltip.Title}: {tooltip.Body}";
     }
