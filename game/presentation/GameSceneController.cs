@@ -53,6 +53,7 @@ public partial class GameSceneController : Node
     private CardReward? _pendingMilestoneChoice;
     private CardReward? _pendingCompletionReward;
     private int _completionCurrencyAwarded;
+    private ChaosEventKind? _lastChaosEvent;
 
     public override void _Ready()
     {
@@ -344,6 +345,7 @@ public partial class GameSceneController : Node
         _rewardsProcessedForTurn = 0;
         _maxCombo = 0;
         _pointerDown = false;
+        _lastChaosEvent = null;
 
         GameSession session;
         if (ModeRules.UsesProceduralGeneration(_meta.SelectedMode))
@@ -395,13 +397,33 @@ public partial class GameSceneController : Node
         {
             var turn = _proceduralDriver.BeginNextTurn();
             _audioDirector.OnTurnStarted(_controller.Session, turn.SimulatedResolution);
+            var prevChaos = _lastChaosEvent;
+            _lastChaosEvent = turn.ChaosEvent;
+            if (turn.ChaosEvent is { } chaos && chaos != prevChaos)
+            {
+                _fx.Play(VfxCue.FromChaosEvent(chaos));
+                _audioDirector.OnChaosEvent(chaos);
+                _hud.ShowToast(DescribeChaosEvent(chaos));
+            }
         }
         else if (_levelRunner is not null && !_levelRunner.IsCompleted)
         {
+            _lastChaosEvent = null;
             _levelRunner.BeginNextTurn();
             _audioDirector.OnTurnStarted(_controller.Session);
         }
     }
+
+    private static string DescribeChaosEvent(ChaosEventKind chaos) => chaos switch
+    {
+        ChaosEventKind.RuleBurst => "Chaos: Rule Burst injected extra rules!",
+        ChaosEventKind.SpeedSpike => "Chaos: Speed Spike — streaming tempo surged!",
+        ChaosEventKind.FakeShower => "Chaos: Fake Shower — trap frequency surged!",
+        ChaosEventKind.RestrictionStorm => "Chaos: Restriction Storm — watch active limits!",
+        ChaosEventKind.MemoryFlash => "Chaos: Memory Flash — store now, recall next turn!",
+        ChaosEventKind.IdentifierSwap => "Chaos: Identifier Swap — oldest classifier replaced!",
+        _ => $"Chaos Event: {chaos}",
+    };
 
     private void ProcessTurnRewards(TurnSettlement settlement)
     {

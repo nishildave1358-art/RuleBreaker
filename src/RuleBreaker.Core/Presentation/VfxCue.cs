@@ -1,5 +1,6 @@
 namespace RuleBreaker.Core.Presentation;
 
+using RuleBreaker.Core.Generation;
 using RuleBreaker.Core.Model;
 using RuleBreaker.Core.Systems;
 
@@ -66,5 +67,16 @@ public sealed record VfxCue(
         CardEffectKind.TimeWarp => new(VfxCueKind.TimeWarpSpeedLines, ThemePalette.Amber),
         CardEffectKind.RuleBomb => new(VfxCueKind.RuleBombShatter, ThemePalette.White),
         _ => throw new ArgumentOutOfRangeException(nameof(effect), effect, "Unknown card effect."),
+    };
+
+    public static VfxCue FromChaosEvent(ChaosEventKind kind) => kind switch
+    {
+        ChaosEventKind.RuleBurst => new(VfxCueKind.ChaosPurpleRipple, ThemePalette.Purple, "CHAOS: RULE BURST"),
+        ChaosEventKind.SpeedSpike => new(VfxCueKind.TimeWarpSpeedLines, ThemePalette.Amber, "CHAOS: SPEED SPIKE"),
+        ChaosEventKind.FakeShower => new(VfxCueKind.ChaosPurpleRipple, ThemePalette.BrightRed, "CHAOS: FAKE SHOWER"),
+        ChaosEventKind.RestrictionStorm => new(VfxCueKind.ChaosPurpleRipple, ThemePalette.BrightRed, "CHAOS: RESTRICTION STORM"),
+        ChaosEventKind.MemoryFlash => new(VfxCueKind.EchoRewindShimmer, ThemePalette.Amber, "CHAOS: MEMORY FLASH"),
+        ChaosEventKind.IdentifierSwap => new(VfxCueKind.IdentifierInversionShift, ThemePalette.Purple, "CHAOS: IDENTIFIER SWAP"),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown Chaos event."),
     };
 }

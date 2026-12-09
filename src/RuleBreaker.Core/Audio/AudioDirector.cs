@@ -1,6 +1,7 @@
 namespace RuleBreaker.Core.Audio;
 
 using RuleBreaker.Core.Engine;
+using RuleBreaker.Core.Generation;
 using RuleBreaker.Core.Model;
 using RuleBreaker.Core.Systems;
 
@@ -142,6 +143,25 @@ public sealed class AudioDirector
             Emit(AudioCueKind.ActivationWindowClose);
 
         _wasWindowOpen = isOpen;
+    }
+
+    public void OnChaosEvent(ChaosEventKind kind)
+    {
+        Emit(AudioCueKind.CardChaos, pitchScale: 0.92);
+
+        switch (kind)
+        {
+            case ChaosEventKind.SpeedSpike:
+                Emit(AudioCueKind.StreamingSpeedIncreased);
+                break;
+            case ChaosEventKind.IdentifierSwap:
+                Emit(AudioCueKind.IdentifierInverted);
+                break;
+            case ChaosEventKind.RuleBurst:
+            case ChaosEventKind.RestrictionStorm:
+                Emit(AudioCueKind.ModifierEngineFired);
+                break;
+        }
     }
 
     public MusicState ComputeMusicState(GameSession session)

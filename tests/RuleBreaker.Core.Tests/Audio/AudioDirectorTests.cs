@@ -2,6 +2,7 @@ namespace RuleBreaker.Core.Tests.Audio;
 
 using RuleBreaker.Core.Audio;
 using RuleBreaker.Core.Engine;
+using RuleBreaker.Core.Generation;
 using RuleBreaker.Core.Model;
 using RuleBreaker.Core.Systems;
 using Xunit;
@@ -93,5 +94,17 @@ public class AudioDirectorTests
         session.ShowInstruction(invertedId);
         director.OnTurnStarted(session);
         Assert.Contains(director.ReadCues(), c => c.Kind == AudioCueKind.IdentifierInverted);
+    }
+
+    [Fact]
+    public void OnChaosEvent_EmitsAudioCueForEveryChaosEvent()
+    {
+        var director = new AudioDirector();
+        foreach (var kind in Enum.GetValues<ChaosEventKind>())
+        {
+            director.OnChaosEvent(kind);
+            var cues = director.ReadCues();
+            Assert.Contains(cues, c => c.Kind == AudioCueKind.CardChaos);
+        }
     }
 }

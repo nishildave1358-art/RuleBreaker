@@ -256,6 +256,16 @@ public class PresentationLayerTests
         Assert.Null(controller.Snapshot.ScreenText);
     }
 
+    [Fact]
+    public void VfxCue_FromChaosEvent_CoversAllSixChaosEvents()
+    {
+        foreach (var kind in Enum.GetValues<RuleBreaker.Core.Generation.ChaosEventKind>())
+        {
+            var cue = VfxCue.FromChaosEvent(kind);
+            Assert.False(string.IsNullOrWhiteSpace(cue.BannerText));
+        }
+    }
+
     private static void AssertInRange(string colorName, ColorRgb rgb)
     {
         var spec = ThemeColors.GetByName(colorName);
