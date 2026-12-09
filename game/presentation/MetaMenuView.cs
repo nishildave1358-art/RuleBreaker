@@ -1,6 +1,7 @@
 namespace RuleBreaker.Game.Presentation;
 
 using Godot;
+using RuleBreaker.Core.Leaderboards;
 using RuleBreaker.Core.Meta;
 using RuleBreaker.Core.Model;
 using RuleBreaker.Core.Presentation;
@@ -31,6 +32,7 @@ public partial class MetaMenuView : CanvasLayer
     public event Action<string>? SettingToggled;
     public event Action<CardDefinition>? RewardCardChosen;
     public event Action<string?>? EchoTargetChosen;
+    public event Action<GameMode, Difficulty>? LeaderboardRequested;
 
     public override void _Ready()
     {
@@ -170,7 +172,7 @@ public partial class MetaMenuView : CanvasLayer
         AddActionButton("MAIN MENU", () => MainMenuRequested?.Invoke());
     }
 
-    public void ShowGameOver(int finalScore, int turnsSurvived, bool cleared, CardReward? pendingChoice = null, int currencyAwarded = 0)
+    public void ShowGameOver(int finalScore, int turnsSurvived, bool cleared, GameMode mode, Difficulty difficulty, CardReward? pendingChoice = null, int currencyAwarded = 0)
     {
         _panel.Visible = true;
         ClearContent();
@@ -194,7 +196,69 @@ public partial class MetaMenuView : CanvasLayer
         }
 
         AddActionButton("PLAY AGAIN [ENTER]", () => RestartRequested?.Invoke(), GameTheme.Gold);
+        AddActionButton("VIEW LEADERBOARDS", () => LeaderboardRequested?.Invoke(mode, difficulty), GameTheme.Amber);
         AddActionButton("MAIN MENU", () => MainMenuRequested?.Invoke());
+    }
+
+    public void ShowLeaderboards(
+        GameMode mode,
+        Difficulty difficulty,
+        IReadOnlyList<LeaderboardEntry> entries,
+        int pendingQueueCount = 0)
+    {
+        _panel.Visible = true;
+        ClearContent();
+        _title.AddThemeColorOverride("font_color", GameTheme.Gold);
+        _title.Text = $"LEADERBOARDS — {mode.ToString().ToUpperInvariant()} · {difficulty.ToString().ToUpperInvariant()}";
+        _subtitle.Text = pendingQueueCount > 0
+            ? $"Per-tier isolated rankings (principle 33) · {pendingQueueCount} pending upload(s)"
+            : "Per-tier isolated rankings (principle 33 — tiers never mix)";
+
+        var modeRow = new HBoxContainer();
+        modeRow.AddThemeConstantOverride("separation", 6);
+        foreach (var m in ModeRules.All)
+        {
+            var pickedMode = m;
+            var btn = new Button { Text = m.ToString() };
+            btn.AddThemeColorOverride("font_color", m == mode ? GameTheme.Gold : GameTheme.White);
+            btn.Pressed += () =>
+            {
+                var nextDiff = ModeRules.IsCompatible(pickedMode, difficulty)
+                    ? difficulty
+                    : ModeRules.AllowedDifficulties(pickedMode)[0];
+                LeaderboardRequested?.Invoke(pickedMode, nextDiff);
+            };
+            modeRow.AddChild(btn);
+        }
+        _content.AddChild(modeRow);
+
+        var diffRow = new HBoxContainer();
+        diffRow.AddThemeConstantOverride("separation", 6);
+        foreach (var d in DifficultyRules.All)
+        {
+            var pickedDiff = d;
+            var compat = ModeRules.IsCompatible(mode, d);
+            var btn = new Button { Text = d.ToString(), Disabled = !compat };
+            btn.AddThemeColorOverride("font_color", !compat ? GameTheme.MutedGrey : d == difficulty ? GameTheme.Gold : GameTheme.White);
+            btn.Pressed += () => LeaderboardRequested?.Invoke(mode, pickedDiff);
+            diffRow.AddChild(btn);
+        }
+        _content.AddChild(diffRow);
+
+        if (entries.Count == 0)
+        {
+            _content.AddChild(MakeLabel(16, GameTheme.MutedGrey, "No runs recorded on this board yet."));
+        }
+        else
+        {
+            foreach (var entry in entries)
+            {
+                var color = entry.Rank == 1 ? GameTheme.Gold : GameTheme.White;
+                _content.AddChild(MakeLabel(16, color, $"#{entry.Rank}   {entry.PlayerName}   —   {entry.Score} pts"));
+            }
+        }
+
+        AddActionButton("BACK TO MAIN MENU", () => MainMenuRequested?.Invoke());
     }
 
     public void ShowMilestoneChoice(CardReward reward)
@@ -254,6 +318,7 @@ public partial class MetaMenuView : CanvasLayer
         AddActionButton($"DECK SELECT ({meta.SelectedDeck.Count}/3)", () => { meta.NavigateTo(MetaScreen.DeckSelect); RenderScreen(meta); });
         AddActionButton($"COLLECTION ({meta.Collection.TotalCopies} cards)", () => { meta.NavigateTo(MetaScreen.Collection); RenderScreen(meta); });
         AddActionButton($"SHOP (Currency: {meta.Collection.Currency})", () => { meta.NavigateTo(MetaScreen.Shop); RenderScreen(meta); });
+        AddActionButton("LEADERBOARDS", () => { meta.NavigateTo(MetaScreen.Leaderboards); LeaderboardRequested?.Invoke(meta.SelectedMode, meta.SelectedDifficulty); });
         AddActionButton("SETTINGS [F1]", () => { meta.NavigateTo(MetaScreen.Settings); RenderScreen(meta); });
     }
 

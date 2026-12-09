@@ -5,6 +5,7 @@ using RuleBreaker.Core.Audio;
 using RuleBreaker.Core.Content;
 using RuleBreaker.Core.Generation;
 using RuleBreaker.Core.Input;
+using RuleBreaker.Core.Leaderboards;
 using RuleBreaker.Core.Levels;
 using RuleBreaker.Core.Meta;
 using RuleBreaker.Core.Model;
@@ -31,6 +32,7 @@ public partial class GameSceneController : Node
     private IReadOnlyList<CardDefinition> _cardPool = Array.Empty<CardDefinition>();
     private Dictionary<int, LevelScript> _levelsById = [];
     private MetaController _meta = null!;
+    private LeaderboardClient _leaderboards = null!;
 
     private GamePresentationController? _controller;
     private CardSession? _cardSession;
@@ -43,6 +45,7 @@ public partial class GameSceneController : Node
     private bool _pointerDown;
     private int _appliedPostTurnForTurn;
     private int _rewardsProcessedForTurn;
+    private int _maxCombo;
     private bool _runCompleted;
     private bool _inRunSettingsOpen;
     private int? _pendingEchoSlot;
@@ -84,6 +87,7 @@ public partial class GameSceneController : Node
         {
             _controller.Update(delta);
             var session = _controller.Session;
+            _maxCombo = Math.Max(_maxCombo, session.Run.ConsecutiveCorrect);
 
             _audioDirector.OnTimerUpdated(session);
             _audioDirector.SyncActivationWindow(session.Phase == TurnPhase.ActivationWindow);
@@ -133,7 +137,7 @@ public partial class GameSceneController : Node
         _hud.Render(snapshot);
 
         if (_runCompleted)
-            _overlay.ShowGameOver(snapshot.Hud.Score, snapshot.Hud.TurnNumber, !snapshot.Hud.IsGameOver, _pendingCompletionReward, _completionCurrencyAwarded);
+            _overlay.ShowGameOver(snapshot.Hud.Score, snapshot.Hud.TurnNumber, !snapshot.Hud.IsGameOver, _meta.SelectedMode, _meta.SelectedDifficulty, _pendingCompletionReward, _completionCurrencyAwarded);
         else if (_pendingEchoSlot is not null || _pendingMilestoneChoice is not null)
             return;
         else if (_inRunSettingsOpen)
@@ -196,6 +200,10 @@ public partial class GameSceneController : Node
 
         var profilePath = ProjectSettings.GlobalizePath("user://profile.json");
         _meta = new MetaController(_cardPool, new ProfileStore(profilePath));
+
+        var lbPath = ProjectSettings.GlobalizePath("user://leaderboards.json");
+        var lbQueuePath = ProjectSettings.GlobalizePath("user://leaderboard_queue.json");
+        _leaderboards = new LeaderboardClient(new FileLeaderboardBackend(lbPath), lbQueuePath);
     }
 
     private void WireEvents()
@@ -209,6 +217,12 @@ public partial class GameSceneController : Node
             _controller?.Session.Resume();
         };
         _overlay.MainMenuRequested += ReturnToMainMenu;
+        _overlay.LeaderboardRequested += (mode, diff) =>
+        {
+            _meta.NavigateTo(MetaScreen.Leaderboards);
+            var top = _leaderboards.FetchTopAsync(mode, diff).GetAwaiter().GetResult();
+            _overlay.ShowLeaderboards(mode, diff, top, _leaderboards.PendingCount);
+        };
         _overlay.SettingToggled += action =>
         {
             if (action == "openSettings")
@@ -287,7 +301,7 @@ public partial class GameSceneController : Node
                 _pendingCompletionReward = null;
                 _meta.SaveProfile();
                 if (_controller is not null)
-                    _overlay.ShowGameOver(_controller.Session.Run.Score, _controller.Session.TurnNumber, true, null, _completionCurrencyAwarded);
+                    _overlay.ShowGameOver(_controller.Session.Run.Score, _controller.Session.TurnNumber, true, _meta.SelectedMode, _meta.SelectedDifficulty, null, _completionCurrencyAwarded);
             }
         };
     }
@@ -304,6 +318,7 @@ public partial class GameSceneController : Node
         _completionCurrencyAwarded = 0;
         _appliedPostTurnForTurn = 0;
         _rewardsProcessedForTurn = 0;
+        _maxCombo = 0;
         _pointerDown = false;
 
         GameSession session;
@@ -438,8 +453,12 @@ public partial class GameSceneController : Node
         }
 
         _meta.CompleteRun(score, cleared, _cardSession);
+        _leaderboards.SubmitRunAsync(
+            "local_player", "Player", _meta.SelectedMode, _meta.SelectedDifficulty, score, turns, _maxCombo)
+            .GetAwaiter().GetResult();
+        _leaderboards.FlushPendingAsync().GetAwaiter().GetResult();
         _meta.NavigateTo(MetaScreen.InGame);
-        _overlay.ShowGameOver(score, turns, cleared, _pendingCompletionReward, _completionCurrencyAwarded);
+        _overlay.ShowGameOver(score, turns, cleared, _meta.SelectedMode, _meta.SelectedDifficulty, _pendingCompletionReward, _completionCurrencyAwarded);
     }
 
     private void ReturnToMainMenu()
