@@ -79,7 +79,9 @@ public partial class HudView : CanvasLayer
 
         var hud = snapshot.Hud;
         _scoreLabel.Text = $"SCORE: {hud.Score}";
-        _difficultyLabel.Text = $"[{hud.GameMode.ToString().ToUpperInvariant()} · {hud.Difficulty.ToString().ToUpperInvariant()}]";
+        var bossTag = hud.IsBossRound ? "BOSS · " : string.Empty;
+        _difficultyLabel.Text = $"[{bossTag}{hud.GameMode.ToString().ToUpperInvariant()} · {hud.Difficulty.ToString().ToUpperInvariant()}]";
+        _difficultyLabel.AddThemeColorOverride("font_color", hud.IsBossRound ? GameTheme.BrightRed : GameTheme.White);
         _turnLabel.Text = $"TURN {hud.TurnNumber}";
 
         var activeLives = new string('●', hud.Lives);

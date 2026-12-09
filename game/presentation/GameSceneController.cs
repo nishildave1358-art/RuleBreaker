@@ -56,6 +56,7 @@ public partial class GameSceneController : Node
     private int _completionCurrencyAwarded;
     private ChaosEventKind? _lastChaosEvent;
     private bool _warnedUnsupportedViewport;
+    private string _activeOverlayKey = "none";
 
     public override void _Ready()
     {
@@ -77,6 +78,9 @@ public partial class GameSceneController : Node
         WireEvents();
         ApplyAudioAndTooltipSettings();
         ConfigureDisplayScaling();
+
+        if (_meta.LoadedFromCorruptBackup)
+            _overlay.SetNotice("Primary save file was corrupted — profile recovered from backup.");
 
         _meta.NavigateTo(MetaScreen.MainMenu);
         _hud.SetMenuMode(true);
@@ -152,17 +156,40 @@ public partial class GameSceneController : Node
         _hud.Render(snapshot);
 
         if (_runCompleted)
-            _overlay.ShowGameOver(snapshot.Hud.Score, snapshot.Hud.TurnNumber, !snapshot.Hud.IsGameOver, _meta.SelectedMode, _meta.SelectedDifficulty, _pendingCompletionReward, _completionCurrencyAwarded);
-        else if (_pendingEchoSlot is not null || _pendingMilestoneChoice is not null)
+        {
+            if (_activeOverlayKey != "gameOver")
+            {
+                _activeOverlayKey = "gameOver";
+                _overlay.ShowGameOver(snapshot.Hud.Score, snapshot.Hud.TurnNumber, !snapshot.Hud.IsGameOver, _meta.SelectedMode, _meta.SelectedDifficulty, _pendingCompletionReward, _completionCurrencyAwarded);
+            }
+        }
+        else if (_pendingEchoSlot is not null || _pendingMilestoneChoice is not null || _inRunSettingsOpen)
+        {
+            _activeOverlayKey = "modal";
             return;
-        else if (_inRunSettingsOpen)
-            return;
+        }
         else if (snapshot.Hud.IsPaused)
-            _overlay.ShowPause();
+        {
+            if (_activeOverlayKey != "pause")
+            {
+                _activeOverlayKey = "pause";
+                _overlay.ShowPause();
+            }
+        }
         else if (snapshot.IsRecapOpen)
-            _overlay.ShowRecap(snapshot.LastTurnRecap, true);
-        else
+        {
+            var recapKey = $"recap:{snapshot.LastTurnRecap?.TurnNumber ?? 0}";
+            if (_activeOverlayKey != recapKey)
+            {
+                _activeOverlayKey = recapKey;
+                _overlay.ShowRecap(snapshot.LastTurnRecap, true);
+            }
+        }
+        else if (_activeOverlayKey != "none")
+        {
+            _activeOverlayKey = "none";
             _overlay.HideOverlay();
+        }
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -286,7 +313,20 @@ public partial class GameSceneController : Node
             if (res is not null)
             {
                 _audioDirector.OnCardPlayed(res);
-                if (res.Applied) _telemetry.RecordCardActivated();
+                if (res.Applied)
+                {
+                    _telemetry.RecordCardActivated();
+                    if (res.RuleRemoved is { } removed)
+                        _hud.ShowToast($"Rule Bomb destroyed: {removed.Instruction.Text}");
+                    else if (res.RuleActivated is { } activated)
+                        _hud.ShowToast($"{res.Card.Name}: {activated.Instruction.Text}");
+                    else
+                        _hud.ShowToast($"{res.Card.Name}: {res.Message}");
+                }
+                else
+                {
+                    _hud.ShowToast(res.Message);
+                }
             }
         };
 
@@ -349,6 +389,7 @@ public partial class GameSceneController : Node
         _maxCombo = 0;
         _pointerDown = false;
         _lastChaosEvent = null;
+        _activeOverlayKey = "none";
 
         GameSession session;
         if (ModeRules.UsesProceduralGeneration(_meta.SelectedMode))
@@ -373,11 +414,15 @@ public partial class GameSceneController : Node
             _meta.NavigateTo(MetaScreen.InGame);
         }
 
+        var maxIntroDepth = _levelRunner is not null
+            ? Math.Clamp((_levelRunner.Level.LevelId - 1) / 20 + 1, 1, 5)
+            : 5;
+
         _cardSession = CardSession.Begin(
             session,
             _meta.Collection,
             _meta.SelectedDeck,
-            new CardEffectEngine(_rulePool));
+            new CardEffectEngine(_rulePool, maxIntroDepth: maxIntroDepth));
 
         _controller = new GamePresentationController(session, _cardSession);
         _telemetry = new BalanceTelemetry(_meta.GetBoolSetting(MetaMenuView.SettingBalanceTelemetry, defaultValue: false));
@@ -386,8 +431,11 @@ public partial class GameSceneController : Node
         _audioDirector.Emit(AudioCueKind.DifficultySelected);
         if (session.IsBossRound)
         {
+            var bossTitle = _levelRunner?.Level.Boss?.Title ?? "BOSS ROUND";
             _audioDirector.Emit(AudioCueKind.BossRoundWarning);
             _audioDirector.Emit(AudioCueKind.BossRoundStart);
+            _fx.Play(new VfxCue(VfxCueKind.ChaosPurpleRipple, ThemePalette.BrightRed, bossTitle.ToUpperInvariant()));
+            _hud.ShowToast($"{bossTitle} — Streaming Pacing Engaged!");
         }
         StartNextTurn();
     }
@@ -519,6 +567,7 @@ public partial class GameSceneController : Node
             .GetAwaiter().GetResult();
         _leaderboards.FlushPendingAsync().GetAwaiter().GetResult();
         _meta.NavigateTo(MetaScreen.InGame);
+        _activeOverlayKey = "gameOver";
         _overlay.ShowGameOver(score, turns, cleared, _meta.SelectedMode, _meta.SelectedDifficulty, _pendingCompletionReward, _completionCurrencyAwarded);
     }
 
@@ -536,6 +585,7 @@ public partial class GameSceneController : Node
         _levelRunner = null;
         _inRunSettingsOpen = false;
         _runCompleted = false;
+        _activeOverlayKey = "none";
 
         _world.SetStreamingTension(0);
         _fx.SetStreamingTension(0);

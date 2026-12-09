@@ -45,7 +45,9 @@ public sealed class MetaController
         _store = store;
         _acquisition = new CardAcquisition(_cardLibrary, random);
 
-        var profile = _store?.LoadOrCreate(out _) ?? new PlayerProfile();
+        var loadedFromBackup = false;
+        var profile = _store?.LoadOrCreate(out loadedFromBackup) ?? new PlayerProfile();
+        LoadedFromCorruptBackup = loadedFromBackup;
         Collection = profile.ToCollection(_cardLibrary, out _);
 
         foreach (var (tierName, score) in profile.BestScoresByTier)
@@ -71,6 +73,7 @@ public sealed class MetaController
     }
 
     public MetaScreen CurrentScreen { get; private set; } = MetaScreen.MainMenu;
+    public bool LoadedFromCorruptBackup { get; }
     public IReadOnlyList<CardDefinition> CardLibrary => _cardLibrary;
     public CardCollection Collection { get; }
     public GameMode SelectedMode { get; private set; } = GameMode.Classic;

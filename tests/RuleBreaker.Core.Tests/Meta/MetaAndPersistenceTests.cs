@@ -173,4 +173,29 @@ public class MetaAndPersistenceTests
             if (File.Exists(path + ".bak")) File.Delete(path + ".bak");
         }
     }
+
+    [Fact]
+    public void MetaController_ReportsLoadedFromCorruptBackup_WhenPrimaryIsInvalid()
+    {
+        var path = TempProfilePath();
+        try
+        {
+            var cards = TestPaths.LoadCardLibrary(out _);
+            var store = new ProfileStore(path);
+            var meta = new MetaController(cards, store);
+            Assert.False(meta.LoadedFromCorruptBackup);
+
+            meta.UpdateSetting("audioMuted", "True");
+            meta.UpdateSetting("penaltyTooltip", "False"); // writes .bak
+
+            File.WriteAllText(path, "{ invalid json");
+            var recovered = new MetaController(cards, store);
+            Assert.True(recovered.LoadedFromCorruptBackup);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+            if (File.Exists(path + ".bak")) File.Delete(path + ".bak");
+        }
+    }
 }

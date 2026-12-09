@@ -26,6 +26,7 @@ public partial class MetaMenuView : CanvasLayer
     private ScrollContainer _scroll = null!;
     private VBoxContainer _content = null!;
     private DisplayLayoutProfile _displayProfile = DisplayLayoutProfile.FromViewport(DisplaySpec.MinimumWidth, DisplaySpec.MinimumHeight);
+    private string? _notice;
 
     public event Action? StartRunRequested;
     public event Action? RestartRequested;
@@ -91,6 +92,8 @@ public partial class MetaMenuView : CanvasLayer
 
     public void SetDisplayProfile(DisplayLayoutProfile profile) => _displayProfile = profile;
 
+    public void SetNotice(string? notice) => _notice = notice;
+
     public void RenderScreen(MetaController meta, bool inActiveRun = false)
     {
         ArgumentNullException.ThrowIfNull(meta);
@@ -134,6 +137,8 @@ public partial class MetaMenuView : CanvasLayer
                 RenderMainMenu(meta);
                 break;
         }
+
+        FocusFirstButton();
     }
 
     public void ShowRecap(LastTurnRecap? recap, bool visible)
@@ -175,6 +180,7 @@ public partial class MetaMenuView : CanvasLayer
         AddActionButton("SETTINGS [F1]", () => SettingToggled?.Invoke("openSettings"));
         AddActionButton("RESTART RUN", () => RestartRequested?.Invoke());
         AddActionButton("MAIN MENU", () => MainMenuRequested?.Invoke());
+        FocusFirstButton();
     }
 
     public void ShowGameOver(int finalScore, int turnsSurvived, bool cleared, GameMode mode, Difficulty difficulty, CardReward? pendingChoice = null, int currencyAwarded = 0)
@@ -197,12 +203,14 @@ public partial class MetaMenuView : CanvasLayer
                     () => RewardCardChosen?.Invoke(picked),
                     GameTheme.Gold);
             }
+            FocusFirstButton();
             return;
         }
 
         AddActionButton("PLAY AGAIN [ENTER]", () => RestartRequested?.Invoke(), GameTheme.Gold);
         AddActionButton("VIEW LEADERBOARDS", () => LeaderboardRequested?.Invoke(mode, difficulty), GameTheme.Amber);
         AddActionButton("MAIN MENU", () => MainMenuRequested?.Invoke());
+        FocusFirstButton();
     }
 
     public void ShowLeaderboards(
@@ -264,6 +272,7 @@ public partial class MetaMenuView : CanvasLayer
         }
 
         AddActionButton("BACK TO MAIN MENU", () => MainMenuRequested?.Invoke());
+        FocusFirstButton();
     }
 
     public void ShowMilestoneChoice(CardReward reward)
@@ -282,6 +291,7 @@ public partial class MetaMenuView : CanvasLayer
                 () => RewardCardChosen?.Invoke(picked),
                 GameTheme.Gold);
         }
+        FocusFirstButton();
     }
 
     public void ShowEchoPicker(IReadOnlyList<ActiveRule> expiredRules)
@@ -302,6 +312,7 @@ public partial class MetaMenuView : CanvasLayer
         }
 
         AddActionButton("CANCEL (DO NOT CONSUME ECHO)", () => EchoTargetChosen?.Invoke(null), GameTheme.MutedGrey);
+        FocusFirstButton();
     }
 
     // ── Meta Screens ────────────────────────────────────────────────────────────
@@ -315,6 +326,15 @@ public partial class MetaMenuView : CanvasLayer
             : $"Level {meta.SelectedLevelId} (Unlocked 1–{meta.UnlockedLevelMax})";
         _subtitle.Text =
             $"{meta.SelectedMode} · {meta.SelectedDifficulty} · {levelLabel} · Currency: {meta.Collection.Currency} · Deck: {meta.SelectedDeck.Count}/3";
+
+        if (!string.IsNullOrWhiteSpace(_notice))
+        {
+            var noticeLbl = MakeLabel(14, GameTheme.BrightRed, HorizontalAlignment.Center);
+            noticeLbl.Text = _notice;
+            noticeLbl.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            _content.AddChild(noticeLbl);
+            _notice = null;
+        }
 
         AddActionButton("PLAY", () => StartRunRequested?.Invoke(), GameTheme.Gold);
         AddActionButton($"MODE SELECT ({meta.SelectedMode})", () => { meta.NavigateTo(MetaScreen.ModeSelect); RenderScreen(meta); });
@@ -592,6 +612,27 @@ public partial class MetaMenuView : CanvasLayer
     {
         foreach (var child in _content.GetChildren())
             child.QueueFree();
+    }
+
+    private void FocusFirstButton()
+    {
+        var first = FindFirstEnabledButton(_content);
+        first?.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    private static Button? FindFirstEnabledButton(Node parent)
+    {
+        foreach (var child in parent.GetChildren())
+        {
+            if (child is Button btn && !btn.Disabled && btn.Visible)
+                return btn;
+
+            var nested = FindFirstEnabledButton(child);
+            if (nested is not null)
+                return nested;
+        }
+
+        return null;
     }
 
     private Button AddActionButton(string text, Action onPressed, Color? color = null)
