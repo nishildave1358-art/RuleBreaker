@@ -75,4 +75,29 @@ public class LeaderboardTests
         var accepted = await backend.SubmitAsync(tampered);
         Assert.False(accepted);
     }
+
+    [Fact]
+    public async Task FileLeaderboardBackend_PersistsPerTierRankingsAcrossInstances()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"rb_lb_store_{Guid.NewGuid():N}.json");
+        try
+        {
+            var writer = new LeaderboardClient(new FileLeaderboardBackend(path));
+            await writer.SubmitRunAsync("p1", "Player", GameMode.Endless, Difficulty.Medium, 2200, 20, 9);
+            await writer.SubmitRunAsync("p1", "Player", GameMode.Endless, Difficulty.Hard, 3500, 25, 14);
+
+            var reader = new LeaderboardClient(new FileLeaderboardBackend(path));
+            var medium = await reader.FetchTopAsync(GameMode.Endless, Difficulty.Medium);
+            var hard = await reader.FetchTopAsync(GameMode.Endless, Difficulty.Hard);
+
+            Assert.Single(medium);
+            Assert.Equal(2200, medium[0].Score);
+            Assert.Single(hard);
+            Assert.Equal(3500, hard[0].Score);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
 }

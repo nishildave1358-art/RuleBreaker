@@ -3,6 +3,7 @@ namespace RuleBreaker.Core.Leaderboards;
 using System.Text.Json;
 using RuleBreaker.Core.Content;
 using RuleBreaker.Core.Model;
+using RuleBreaker.Core.Systems;
 
 public sealed record SubmissionResult(bool Submitted, bool Queued);
 
@@ -177,5 +178,79 @@ public sealed class InMemoryLeaderboardBackend : ILeaderboardBackend
             .ToList();
 
         return Task.FromResult<IReadOnlyList<LeaderboardEntry>>(ranked);
+    }
+}
+
+/// <summary>
+/// JSON file-backed <see cref="ILeaderboardBackend"/> validating
+/// <see cref="RunDigest"/> and preserving per-tier rankings across launches.
+/// </summary>
+public sealed class FileLeaderboardBackend : ILeaderboardBackend
+{
+    private readonly string _filePath;
+    private readonly InMemoryLeaderboardBackend _inner = new();
+
+    public FileLeaderboardBackend(string filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath))
+            throw new ArgumentException("Leaderboard file path must not be empty.", nameof(filePath));
+
+        _filePath = filePath;
+        Load();
+    }
+
+    public async Task<bool> SubmitAsync(LeaderboardSubmission submission, CancellationToken cancellationToken = default)
+    {
+        var accepted = await _inner.SubmitAsync(submission, cancellationToken).ConfigureAwait(false);
+        if (accepted) Save();
+        return accepted;
+    }
+
+    public Task<IReadOnlyList<LeaderboardEntry>> FetchTopAsync(
+        LeaderboardBoardId board,
+        int limit = 20,
+        CancellationToken cancellationToken = default) =>
+        _inner.FetchTopAsync(board, limit, cancellationToken);
+
+    private void Load()
+    {
+        if (!File.Exists(_filePath)) return;
+
+        try
+        {
+            var json = File.ReadAllText(_filePath);
+            var list = JsonSerializer.Deserialize<List<LeaderboardSubmission>>(json, JsonLoader.Options);
+            if (list is null) return;
+
+            foreach (var sub in list)
+                _inner.SubmitAsync(sub).GetAwaiter().GetResult();
+        }
+        catch
+        {
+            // Ignore malformed cache file
+        }
+    }
+
+    private void Save()
+    {
+        var dir = Path.GetDirectoryName(_filePath);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
+        var all = new List<LeaderboardSubmission>();
+        foreach (var mode in ModeRules.All)
+        {
+            foreach (var diff in ModeRules.AllowedDifficulties(mode))
+            {
+                var board = new LeaderboardBoardId(mode, diff);
+                var entries = _inner.FetchTopAsync(board, 100).GetAwaiter().GetResult();
+                foreach (var entry in entries)
+                {
+                    var digest = RunDigest.Compute(mode, diff, entry.Score, 0, 0);
+                    all.Add(new LeaderboardSubmission(entry.PlayerId, entry.PlayerName, board, entry.Score, digest, DateTimeOffset.UtcNow));
+                }
+            }
+        }
+
+        File.WriteAllText(_filePath, JsonSerializer.Serialize(all, JsonLoader.Options));
     }
 }
