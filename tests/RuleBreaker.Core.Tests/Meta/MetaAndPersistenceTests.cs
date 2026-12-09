@@ -133,4 +133,44 @@ public class MetaAndPersistenceTests
             if (File.Exists(path + ".bak")) File.Delete(path + ".bak");
         }
     }
+
+    [Fact]
+    public void MetaRun_EarnsMilestoneCurrencyAndCard_ReturnsUnusedCards_AndPersists()
+    {
+        var path = TempProfilePath();
+        try
+        {
+            var rules = TestPaths.LoadLibrary(out _);
+            var cards = TestPaths.LoadCardLibrary(out _);
+            var store = new ProfileStore(path);
+            var meta = new MetaController(cards, store);
+
+            var freeze = cards.Single(c => c.Effect == CardEffectKind.Freeze);
+            meta.Collection.Add(freeze, 1);
+            meta.SetDeck([freeze.Id]);
+
+            var cfg = meta.StartSessionConfig();
+            var session = new GameSession(cfg);
+            var cardSession = CardSession.Begin(session, meta.Collection, meta.SelectedDeck, new CardEffectEngine(rules));
+            Assert.Equal(0, meta.Collection.CountOf(freeze.Id)); // held by loadout
+
+            var acq = new CardAcquisition(cards, new Random(7));
+            var reward = acq.ForLevelCompletion();
+            meta.Collection.Add(reward, reward.Offered[0]);
+            meta.Collection.Earn(CardAcquisition.CurrencyFor(CardRewardSource.LevelCompletion));
+
+            meta.CompleteRun(finalScore: 800, levelCleared: true, cardSession);
+
+            // Unused Freeze returned + chosen level reward persisted + currency saved.
+            var reloaded = new MetaController(cards, store);
+            Assert.True(reloaded.Collection.CountOf(freeze.Id) >= 1);
+            Assert.Equal(25, reloaded.Collection.Currency);
+            Assert.True(reloaded.Collection.TotalCopies >= 2);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+            if (File.Exists(path + ".bak")) File.Delete(path + ".bak");
+        }
+    }
 }
