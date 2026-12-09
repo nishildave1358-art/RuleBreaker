@@ -71,6 +71,7 @@ public sealed class MetaController
     }
 
     public MetaScreen CurrentScreen { get; private set; } = MetaScreen.MainMenu;
+    public IReadOnlyList<CardDefinition> CardLibrary => _cardLibrary;
     public CardCollection Collection { get; }
     public GameMode SelectedMode { get; private set; } = GameMode.Classic;
     public Difficulty SelectedDifficulty { get; private set; } = Difficulty.Medium;
@@ -130,6 +131,18 @@ public sealed class MetaController
 
         _settings[key] = value;
         SaveProfile();
+    }
+
+    public bool GetBoolSetting(string key, bool defaultValue = false) =>
+        _settings.TryGetValue(key, out var raw) && bool.TryParse(raw, out var parsed)
+            ? parsed
+            : defaultValue;
+
+    public bool ToggleBoolSetting(string key, bool defaultValue = false)
+    {
+        var next = !GetBoolSetting(key, defaultValue);
+        UpdateSetting(key, next.ToString());
+        return next;
     }
 
     public SessionConfig StartSessionConfig(double baseTimerSec = 6.0)
