@@ -122,7 +122,7 @@ public partial class GameSceneController : Node
         if (_runCompleted)
             _overlay.ShowGameOver(snapshot.Hud.Score, snapshot.Hud.TurnNumber, !snapshot.Hud.IsGameOver);
         else if (_inRunSettingsOpen)
-            _overlay.RenderScreen(_meta, inActiveRun: true);
+            return;
         else if (snapshot.Hud.IsPaused)
             _overlay.ShowPause();
         else if (snapshot.IsRecapOpen)
@@ -340,7 +340,7 @@ public partial class GameSceneController : Node
             return;
         }
 
-        if (shortcut == KeyboardShortcut.F1)
+        if (shortcut == KeyboardShortcut.F1 || (_inRunSettingsOpen && shortcut == KeyboardShortcut.Escape))
         {
             _inRunSettingsOpen = !_inRunSettingsOpen;
             if (_inRunSettingsOpen)

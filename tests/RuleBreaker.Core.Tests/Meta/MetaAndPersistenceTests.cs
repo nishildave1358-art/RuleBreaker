@@ -109,4 +109,28 @@ public class MetaAndPersistenceTests
         Assert.Equal(CoinAction.Click, recap.PlayerAction);
         Assert.Equal(TurnOutcomeKind.Correct, recap.OutcomeKind);
     }
+
+    [Fact]
+    public void MetaController_ExposesCardLibrary_AndPersistsBooleanSettings()
+    {
+        var path = TempProfilePath();
+        try
+        {
+            var cards = TestPaths.LoadCardLibrary(out _);
+            var store = new ProfileStore(path);
+            var meta = new MetaController(cards, store);
+
+            Assert.Equal(8, meta.CardLibrary.Count);
+            Assert.False(meta.GetBoolSetting("audioMuted", defaultValue: false));
+            Assert.True(meta.ToggleBoolSetting("audioMuted", defaultValue: false));
+
+            var reloaded = new MetaController(cards, store);
+            Assert.True(reloaded.GetBoolSetting("audioMuted", defaultValue: false));
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+            if (File.Exists(path + ".bak")) File.Delete(path + ".bak");
+        }
+    }
 }
