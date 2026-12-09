@@ -13,6 +13,7 @@ using RuleBreaker.Core.Persistence;
 using RuleBreaker.Core.Presentation;
 using RuleBreaker.Core.Systems;
 using RuleBreaker.Game.Audio;
+using RuleBreaker.Game.Theme;
 
 /// <summary>
 /// Scene root controller bridging Godot input/UI with <see cref="MetaController"/>,
@@ -54,6 +55,7 @@ public partial class GameSceneController : Node
     private CardReward? _pendingCompletionReward;
     private int _completionCurrencyAwarded;
     private ChaosEventKind? _lastChaosEvent;
+    private bool _warnedUnsupportedViewport;
 
     public override void _Ready()
     {
@@ -74,6 +76,7 @@ public partial class GameSceneController : Node
         LoadContentAndProfile();
         WireEvents();
         ApplyAudioAndTooltipSettings();
+        ConfigureDisplayScaling();
 
         _meta.NavigateTo(MetaScreen.MainMenu);
         _hud.SetMenuMode(true);
@@ -592,6 +595,25 @@ public partial class GameSceneController : Node
         if (masterIdx >= 0) AudioServer.SetBusMute(masterIdx, muted);
 
         _hud.TooltipEnabled = _meta.GetBoolSetting(MetaMenuView.SettingPenaltyTooltip, defaultValue: true);
+    }
+
+    private void ConfigureDisplayScaling()
+    {
+        var root = GetTree().Root;
+        root.ContentScaleAspect = Window.ContentScaleAspectEnum.Keep;
+        root.SizeChanged += UpdateDisplayProfile;
+        UpdateDisplayProfile();
+    }
+
+    private void UpdateDisplayProfile()
+    {
+        var profile = GameTheme.ProfileForWindow(DisplayServer.WindowGetSize());
+        _overlay.SetDisplayProfile(profile);
+        if (!profile.IsSupported && !_warnedUnsupportedViewport && _controller is not null)
+        {
+            _warnedUnsupportedViewport = true;
+            _hud.ShowToast($"Display {profile.Width}x{profile.Height} is below 1920x1080 16:9 spec.");
+        }
     }
 
     private static KeyboardShortcut? MapKey(Key key) => key switch

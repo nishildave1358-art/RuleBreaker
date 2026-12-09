@@ -1,6 +1,7 @@
 namespace RuleBreaker.Core.Tests;
 
 using RuleBreaker.Core.Model;
+using RuleBreaker.Core.Presentation;
 using Xunit;
 
 /// <summary>
@@ -53,5 +54,21 @@ public class DisplaySpecTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => DisplaySpec.ScaleFor(1280, 720));
         Assert.Throws<ArgumentOutOfRangeException>(() => DisplaySpec.ScaleFor(1080, 1920));
+    }
+
+    [Theory]
+    [InlineData(1920, 1080, true, true, 1.0, "Full HD 1080p")]
+    [InlineData(2560, 1440, true, true, 4.0 / 3.0, "QHD 1440p")]
+    [InlineData(3840, 2160, true, true, 2.0, "4K UHD")]
+    [InlineData(1280, 720, false, true, 1.0, "Below 1080p Minimum")]
+    [InlineData(1600, 1200, false, false, 1.0, "Non-16:9 Window")]
+    public void DisplayLayoutProfile_ClassifiesSupportedAndUnsupportedViewports(
+        int width, int height, bool expectedSupported, bool expectedWidescreen, double expectedScale, string expectedTier)
+    {
+        var profile = DisplayLayoutProfile.FromViewport(width, height);
+        Assert.Equal(expectedSupported, profile.IsSupported);
+        Assert.Equal(expectedWidescreen, profile.IsWidescreen);
+        Assert.Equal(expectedScale, profile.ScaleFactor, 12);
+        Assert.Equal(expectedTier, profile.TierLabel);
     }
 }

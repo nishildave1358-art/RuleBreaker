@@ -12,6 +12,12 @@ public static class GameTheme
     public static Color ToGodot(ColorRgb rgb, float alpha = 1f) =>
         new(rgb.Rf, rgb.Gf, rgb.Bf, alpha);
 
+    public static DisplayLayoutProfile ProfileForWindow(Vector2I size) =>
+        DisplayLayoutProfile.FromViewport(size.X, size.Y);
+
+    public static float ScaleMetric(float basePx, DisplayLayoutProfile profile) =>
+        basePx * (float)profile.ScaleFactor;
+
     public static Color VoidBlack => ToGodot(ThemePalette.VoidBlack);
     public static Color NearBlack => ToGodot(ThemePalette.NearBlack);
     public static Color MutedGrey => ToGodot(ThemePalette.MutedGrey);

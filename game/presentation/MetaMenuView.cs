@@ -25,6 +25,7 @@ public partial class MetaMenuView : CanvasLayer
     private Label _subtitle = null!;
     private ScrollContainer _scroll = null!;
     private VBoxContainer _content = null!;
+    private DisplayLayoutProfile _displayProfile = DisplayLayoutProfile.FromViewport(DisplaySpec.MinimumWidth, DisplaySpec.MinimumHeight);
 
     public event Action? StartRunRequested;
     public event Action? RestartRequested;
@@ -87,6 +88,8 @@ public partial class MetaMenuView : CanvasLayer
     }
 
     public void HideOverlay() => _panel.Visible = false;
+
+    public void SetDisplayProfile(DisplayLayoutProfile profile) => _displayProfile = profile;
 
     public void RenderScreen(MetaController meta, bool inActiveRun = false)
     {
@@ -533,7 +536,7 @@ public partial class MetaMenuView : CanvasLayer
     private void RenderSettings(MetaController meta, bool inActiveRun)
     {
         _title.Text = "SETTINGS [F1]";
-        _subtitle.Text = "Preferences save automatically to your profile.";
+        _subtitle.Text = $"Display: {_displayProfile.SummaryText} · Preferences save automatically.";
 
         var muted = meta.GetBoolSetting(SettingAudioMuted, defaultValue: false);
         var tooltipOn = meta.GetBoolSetting(SettingPenaltyTooltip, defaultValue: true);
