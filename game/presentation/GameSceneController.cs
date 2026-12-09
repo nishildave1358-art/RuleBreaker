@@ -37,12 +37,18 @@ public partial class GameSceneController : Node
     private ProceduralSessionDriver? _proceduralDriver;
     private LevelSessionRunner? _levelRunner;
     private readonly AudioDirector _audioDirector = new();
+    private readonly Random _rng = new();
 
     private Vector2 _pressOrigin;
     private bool _pointerDown;
     private int _appliedPostTurnForTurn;
+    private int _rewardsProcessedForTurn;
     private bool _runCompleted;
     private bool _inRunSettingsOpen;
+    private int? _pendingEchoSlot;
+    private CardReward? _pendingMilestoneChoice;
+    private CardReward? _pendingCompletionReward;
+    private int _completionCurrencyAwarded;
 
     public override void _Ready()
     {
@@ -106,7 +112,14 @@ public partial class GameSceneController : Node
         {
             _fx.Play(cue);
             if (_controller.Session.LastSettlement is { } s)
+            {
                 _audioDirector.OnSettlement(s, _controller.Session.Config.Difficulty);
+                if (_rewardsProcessedForTurn != _controller.Session.TurnNumber)
+                {
+                    _rewardsProcessedForTurn = _controller.Session.TurnNumber;
+                    ProcessTurnRewards(s);
+                }
+            }
             if (cue.Kind == VfxCueKind.CorrectGoldPulse) _coin.PulseCorrect();
             else if (cue.Kind == VfxCueKind.PenaltyBrightRedFlash) _coin.FlashPenalty();
         }
@@ -120,7 +133,9 @@ public partial class GameSceneController : Node
         _hud.Render(snapshot);
 
         if (_runCompleted)
-            _overlay.ShowGameOver(snapshot.Hud.Score, snapshot.Hud.TurnNumber, !snapshot.Hud.IsGameOver);
+            _overlay.ShowGameOver(snapshot.Hud.Score, snapshot.Hud.TurnNumber, !snapshot.Hud.IsGameOver, _pendingCompletionReward, _completionCurrencyAwarded);
+        else if (_pendingEchoSlot is not null || _pendingMilestoneChoice is not null)
+            return;
         else if (_inRunSettingsOpen)
             return;
         else if (snapshot.Hud.IsPaused)
@@ -218,8 +233,62 @@ public partial class GameSceneController : Node
         _hud.LoadoutSlotClicked += slot =>
         {
             if (_controller is null) return;
+            var slotVm = _controller.Snapshot.LoadoutSlots[slot];
+            var def = _cardPool.FirstOrDefault(c => string.Equals(c.Id, slotVm.CardId, StringComparison.OrdinalIgnoreCase));
+            if (def?.Effect == CardEffectKind.Echo)
+            {
+                if (_controller.Session.ExpiredRules.Count == 0)
+                {
+                    _hud.ShowToast("Echo: no expired rules yet (not consumed).");
+                    return;
+                }
+                _pendingEchoSlot = slot;
+                _controller.Session.Pause();
+                _overlay.ShowEchoPicker(_controller.Session.ExpiredRules);
+                return;
+            }
+
             var res = _controller.ActivateLoadoutSlot(slot);
             if (res is not null) _audioDirector.OnCardPlayed(res);
+        };
+
+        _overlay.EchoTargetChosen += targetRuleId =>
+        {
+            var slot = _pendingEchoSlot;
+            _pendingEchoSlot = null;
+            _overlay.HideOverlay();
+            _controller?.Session.Resume();
+
+            if (_controller is null || slot is null || string.IsNullOrEmpty(targetRuleId)) return;
+            var res = _controller.ActivateLoadoutSlot(slot.Value, targetRuleId);
+            if (res is not null)
+            {
+                _audioDirector.OnCardPlayed(res);
+                if (res.Applied) _hud.ShowToast($"Echo restored: {res.RuleActivated?.Instruction.Text}");
+            }
+        };
+
+        _overlay.RewardCardChosen += chosen =>
+        {
+            if (_pendingMilestoneChoice is not null)
+            {
+                _meta.Collection.Add(_pendingMilestoneChoice, chosen);
+                _audioDirector.OnRewardGranted(_pendingMilestoneChoice);
+                _pendingMilestoneChoice = null;
+                _meta.SaveProfile();
+                _hud.ShowToast($"Milestone Card: +{chosen.Name}");
+                _overlay.HideOverlay();
+                _controller?.Session.Resume();
+            }
+            else if (_pendingCompletionReward is not null)
+            {
+                _meta.Collection.Add(_pendingCompletionReward, chosen);
+                _audioDirector.OnRewardGranted(_pendingCompletionReward);
+                _pendingCompletionReward = null;
+                _meta.SaveProfile();
+                if (_controller is not null)
+                    _overlay.ShowGameOver(_controller.Session.Run.Score, _controller.Session.TurnNumber, true, null, _completionCurrencyAwarded);
+            }
         };
     }
 
@@ -229,7 +298,12 @@ public partial class GameSceneController : Node
         _cardSession = null;
         _runCompleted = false;
         _inRunSettingsOpen = false;
+        _pendingEchoSlot = null;
+        _pendingMilestoneChoice = null;
+        _pendingCompletionReward = null;
+        _completionCurrencyAwarded = 0;
         _appliedPostTurnForTurn = 0;
+        _rewardsProcessedForTurn = 0;
         _pointerDown = false;
 
         GameSession session;
@@ -283,6 +357,43 @@ public partial class GameSceneController : Node
         }
     }
 
+    private void ProcessTurnRewards(TurnSettlement settlement)
+    {
+        if (_controller is null || _cardPool.Count == 0) return;
+
+        var dropRate = ModeRules.DropRateForScore(_meta.SelectedMode, _controller.Session.Run.Score);
+        var acq = new CardAcquisition(_cardPool, _rng, dropRate);
+
+        if (settlement.Milestone != ComboMilestone.None)
+        {
+            var milestoneReward = acq.ForMilestone(settlement.Milestone);
+            var currency = CardAcquisition.CurrencyFor(CardRewardSource.ComboMilestone);
+            _meta.Collection.Earn(currency);
+
+            if (milestoneReward.IsChoice)
+            {
+                _pendingMilestoneChoice = milestoneReward;
+                _controller.Session.Pause();
+                _overlay.ShowMilestoneChoice(milestoneReward);
+            }
+            else
+            {
+                _meta.Collection.Add(milestoneReward);
+                _audioDirector.OnRewardGranted(milestoneReward);
+                _hud.ShowToast($"Combo Milestone! +{milestoneReward.Guaranteed!.Name} & +{currency} Currency");
+                _meta.SaveProfile();
+            }
+        }
+
+        if (!_controller.Session.IsGameOver && acq.TryRandomDrop() is { } drop)
+        {
+            _meta.Collection.Add(drop);
+            _audioDirector.OnRewardGranted(drop);
+            _hud.ShowToast($"Card Drop: +{drop.Guaranteed!.Name}");
+            _meta.SaveProfile();
+        }
+    }
+
     private void CompleteCurrentRun(bool cleared)
     {
         if (_runCompleted || _controller is null) return;
@@ -290,9 +401,45 @@ public partial class GameSceneController : Node
 
         var score = _controller.Session.Run.Score;
         var turns = _controller.Session.TurnNumber;
+
+        _pendingCompletionReward = null;
+        _completionCurrencyAwarded = 0;
+
+        if (cleared && _cardPool.Count > 0)
+        {
+            var acq = new CardAcquisition(_cardPool, _rng);
+            var isBoss = _levelRunner?.Level.Boss is { Enabled: true } || (_meta.SelectedLevelId % 10 == 0);
+            if (isBoss)
+            {
+                var bossReward = acq.ForBossCompletion();
+                var currency = CardAcquisition.CurrencyFor(CardRewardSource.BossCompletion);
+                _meta.Collection.Add(bossReward);
+                _meta.Collection.Earn(currency);
+                _audioDirector.OnRewardGranted(bossReward);
+                _completionCurrencyAwarded = currency;
+                _hud.ShowToast($"Boss Reward: +{bossReward.Guaranteed!.Name}");
+            }
+            else
+            {
+                var choice = acq.ForLevelCompletion();
+                var currency = CardAcquisition.CurrencyFor(CardRewardSource.LevelCompletion);
+                _meta.Collection.Earn(currency);
+                _completionCurrencyAwarded = currency;
+                if (choice.IsChoice)
+                {
+                    _pendingCompletionReward = choice;
+                }
+                else
+                {
+                    _meta.Collection.Add(choice);
+                    _audioDirector.OnRewardGranted(choice);
+                }
+            }
+        }
+
         _meta.CompleteRun(score, cleared, _cardSession);
         _meta.NavigateTo(MetaScreen.InGame);
-        _overlay.ShowGameOver(score, turns, cleared);
+        _overlay.ShowGameOver(score, turns, cleared, _pendingCompletionReward, _completionCurrencyAwarded);
     }
 
     private void ReturnToMainMenu()
