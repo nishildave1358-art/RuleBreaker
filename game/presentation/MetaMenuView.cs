@@ -18,6 +18,7 @@ public partial class MetaMenuView : CanvasLayer
 {
     public const string SettingAudioMuted = "audioMuted";
     public const string SettingPenaltyTooltip = "penaltyTooltip";
+    public const string SettingBalanceTelemetry = "balanceTelemetry";
 
     private PanelContainer _panel = null!;
     private Label _title = null!;
@@ -536,6 +537,7 @@ public partial class MetaMenuView : CanvasLayer
 
         var muted = meta.GetBoolSetting(SettingAudioMuted, defaultValue: false);
         var tooltipOn = meta.GetBoolSetting(SettingPenaltyTooltip, defaultValue: true);
+        var telemetryOn = meta.GetBoolSetting(SettingBalanceTelemetry, defaultValue: false);
 
         AddActionButton(
             $"Audio Master: {(muted ? "MUTED" : "ON")}",
@@ -555,6 +557,16 @@ public partial class MetaMenuView : CanvasLayer
                 SettingToggled?.Invoke(SettingPenaltyTooltip);
                 RenderScreen(meta, inActiveRun);
             });
+
+        AddActionButton(
+            $"Opt-In Playtest Telemetry JSON: {(telemetryOn ? "ON" : "OFF")}",
+            () =>
+            {
+                meta.ToggleBoolSetting(SettingBalanceTelemetry, defaultValue: false);
+                SettingToggled?.Invoke(SettingBalanceTelemetry);
+                RenderScreen(meta, inActiveRun);
+            },
+            telemetryOn ? GameTheme.Gold : GameTheme.MutedGrey);
 
         AddActionButton(
             inActiveRun ? "CLOSE SETTINGS [F1]" : "BACK TO MAIN MENU",

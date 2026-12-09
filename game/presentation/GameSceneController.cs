@@ -40,6 +40,7 @@ public partial class GameSceneController : Node
     private LevelSessionRunner? _levelRunner;
     private readonly AudioDirector _audioDirector = new();
     private readonly Random _rng = new();
+    private BalanceTelemetry _telemetry = new(enabled: false);
 
     private Vector2 _pressOrigin;
     private bool _pointerDown;
@@ -129,6 +130,8 @@ public partial class GameSceneController : Node
                 if (_rewardsProcessedForTurn != _controller.Session.TurnNumber)
                 {
                     _rewardsProcessedForTurn = _controller.Session.TurnNumber;
+                    _telemetry.RecordTurn(s, _controller.Session.Timer.FractionRemaining);
+                    if (s.AbsorbedByAutoCard) _telemetry.RecordCardActivated();
                     ProcessTurnRewards(s);
                 }
             }
@@ -276,7 +279,11 @@ public partial class GameSceneController : Node
             }
 
             var res = _controller.ActivateLoadoutSlot(slot);
-            if (res is not null) _audioDirector.OnCardPlayed(res);
+            if (res is not null)
+            {
+                _audioDirector.OnCardPlayed(res);
+                if (res.Applied) _telemetry.RecordCardActivated();
+            }
         };
 
         _overlay.EchoTargetChosen += targetRuleId =>
@@ -291,7 +298,11 @@ public partial class GameSceneController : Node
             if (res is not null)
             {
                 _audioDirector.OnCardPlayed(res);
-                if (res.Applied) _hud.ShowToast($"Echo restored: {res.RuleActivated?.Instruction.Text}");
+                if (res.Applied)
+                {
+                    _telemetry.RecordCardActivated();
+                    _hud.ShowToast($"Echo restored: {res.RuleActivated?.Instruction.Text}");
+                }
             }
         };
 
@@ -364,6 +375,7 @@ public partial class GameSceneController : Node
             new CardEffectEngine(_rulePool));
 
         _controller = new GamePresentationController(session, _cardSession);
+        _telemetry = new BalanceTelemetry(_meta.GetBoolSetting(MetaMenuView.SettingBalanceTelemetry, defaultValue: false));
         _hud.SetMenuMode(false);
         _overlay.HideOverlay();
         _audioDirector.Emit(AudioCueKind.DifficultySelected);
@@ -472,6 +484,11 @@ public partial class GameSceneController : Node
         }
 
         _meta.CompleteRun(score, cleared, _cardSession);
+        if (_telemetry.Enabled)
+        {
+            var telemetryPath = ProjectSettings.GlobalizePath($"user://telemetry_{DateTimeOffset.UtcNow:yyyyMMdd_HHmmss}.json");
+            File.WriteAllText(telemetryPath, _telemetry.ToJson(_meta.SelectedMode, _meta.SelectedDifficulty, score));
+        }
         _leaderboards.SubmitRunAsync(
             "local_player", "Player", _meta.SelectedMode, _meta.SelectedDifficulty, score, turns, _maxCombo)
             .GetAwaiter().GetResult();
