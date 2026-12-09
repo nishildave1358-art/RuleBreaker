@@ -80,8 +80,16 @@ public partial class GameSceneController : Node
 
     public override void _Process(double delta)
     {
+        foreach (var audioCue in _audioDirector.ReadCues())
+            _audio.Play(audioCue);
+
         if (_controller is null || _meta.CurrentScreen != MetaScreen.InGame)
+        {
+            _audio.UpdateMusic(new MusicState(MusicMode.TurnBasedTension, 1.0, 0.25, 0.0), active: false);
             return;
+        }
+
+        _audio.UpdateMusic(_audioDirector.ComputeMusicState(_controller.Session), active: !_runCompleted && !_controller.Session.IsPaused);
 
         if (!_runCompleted)
         {
@@ -243,6 +251,11 @@ public partial class GameSceneController : Node
                 ApplyAudioAndTooltipSettings();
             }
         };
+        _overlay.UiCueRequested += cueName =>
+        {
+            if (cueName == "shopPurchase") _audioDirector.Emit(AudioCueKind.ShopPurchase);
+            else if (cueName == "deckConfirmed") _audioDirector.Emit(AudioCueKind.DeckSelectionConfirmed);
+        };
 
         _hud.LoadoutSlotClicked += slot =>
         {
@@ -353,6 +366,12 @@ public partial class GameSceneController : Node
         _controller = new GamePresentationController(session, _cardSession);
         _hud.SetMenuMode(false);
         _overlay.HideOverlay();
+        _audioDirector.Emit(AudioCueKind.DifficultySelected);
+        if (session.IsBossRound)
+        {
+            _audioDirector.Emit(AudioCueKind.BossRoundWarning);
+            _audioDirector.Emit(AudioCueKind.BossRoundStart);
+        }
         StartNextTurn();
     }
 

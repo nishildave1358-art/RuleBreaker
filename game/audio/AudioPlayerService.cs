@@ -13,12 +13,69 @@ public partial class AudioPlayerService : Node
 {
     private const int SampleRate = 22050;
     private readonly Dictionary<AudioCueKind, AudioStreamWav> _cache = [];
+    private AudioStreamPlayer? _musicPlayer;
 
     public override void _Ready()
     {
         EnsureBus("Music");
         EnsureBus("Sfx");
         EnsureBus("Ui");
+        BuildMusicLoop();
+    }
+
+    public void UpdateMusic(MusicState state, bool active)
+    {
+        if (_musicPlayer is null) return;
+
+        if (!active)
+        {
+            if (_musicPlayer.Playing) _musicPlayer.Stop();
+            return;
+        }
+
+        if (!_musicPlayer.Playing) _musicPlayer.Play();
+        _musicPlayer.PitchScale = (float)state.TempoScale;
+        var intensity = Math.Clamp(state.DifficultyIntensity * 0.5 + state.TimerPressureIntensity * 0.5, 0.0, 1.0);
+        _musicPlayer.VolumeDb = -22f + (float)(intensity * 10.0);
+    }
+
+    private void BuildMusicLoop()
+    {
+        // 1-second looping psychological low-pulse drone on the Music bus.
+        const double durSec = 1.0;
+        var sampleCount = (int)(SampleRate * durSec);
+        var data = new byte[sampleCount * 2];
+
+        for (var i = 0; i < sampleCount; i++)
+        {
+            var t = (double)i / SampleRate;
+            var pulse = 0.5 + 0.5 * Math.Sin(2.0 * Math.PI * 2.0 * t);
+            var sub = Math.Sin(2.0 * Math.PI * 55.0 * t);
+            var fifth = Math.Sin(2.0 * Math.PI * 82.5 * t) * 0.45;
+            var sample = (sub + fifth) * (0.25 + 0.20 * pulse) * 0.28;
+            var pcm = (short)(Math.Clamp(sample, -1.0, 1.0) * short.MaxValue);
+            data[i * 2] = (byte)(pcm & 0xFF);
+            data[i * 2 + 1] = (byte)((pcm >> 8) & 0xFF);
+        }
+
+        var loop = new AudioStreamWav
+        {
+            Format = AudioStreamWav.FormatEnum.Format16Bits,
+            MixRate = SampleRate,
+            Stereo = false,
+            LoopMode = AudioStreamWav.LoopModeEnum.Forward,
+            LoopBegin = 0,
+            LoopEnd = sampleCount,
+            Data = data,
+        };
+
+        _musicPlayer = new AudioStreamPlayer
+        {
+            Stream = loop,
+            Bus = "Music",
+            VolumeDb = -20f,
+        };
+        AddChild(_musicPlayer);
     }
 
     public void Play(AudioCue cue)

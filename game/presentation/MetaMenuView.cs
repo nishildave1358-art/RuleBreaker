@@ -30,6 +30,7 @@ public partial class MetaMenuView : CanvasLayer
     public event Action? ResumeRequested;
     public event Action? MainMenuRequested;
     public event Action<string>? SettingToggled;
+    public event Action<string>? UiCueRequested;
     public event Action<CardDefinition>? RewardCardChosen;
     public event Action<string?>? EchoTargetChosen;
     public event Action<GameMode, Difficulty>? LeaderboardRequested;
@@ -451,6 +452,7 @@ public partial class MetaMenuView : CanvasLayer
                     var next = meta.SelectedDeck.ToList();
                     next.RemoveAt(idx);
                     meta.SetDeck(next);
+                    UiCueRequested?.Invoke("deckConfirmed");
                     RenderScreen(meta);
                 }, GameTheme.Amber);
             }
@@ -473,6 +475,7 @@ public partial class MetaMenuView : CanvasLayer
                     var next = meta.SelectedDeck.ToList();
                     next.Add(card.Id);
                     meta.SetDeck(next);
+                    UiCueRequested?.Invoke("deckConfirmed");
                     RenderScreen(meta);
                 },
                 canAdd ? GameTheme.White : GameTheme.MutedGrey);
@@ -515,7 +518,8 @@ public partial class MetaMenuView : CanvasLayer
                 $"BUY {card.Name} [{card.Rarity} · {card.Activation}] — {price} Currency (Owned: {owned})",
                 () =>
                 {
-                    meta.PurchaseCard(card.Id);
+                    if (meta.PurchaseCard(card.Id))
+                        UiCueRequested?.Invoke("shopPurchase");
                     RenderScreen(meta);
                 },
                 canAfford ? GameTheme.Gold : GameTheme.MutedGrey);
