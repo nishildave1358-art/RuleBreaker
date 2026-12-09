@@ -107,18 +107,38 @@ public partial class AudioPlayerService : Node
         AudioServer.SetBusSend(idx, "Master");
     }
 
+    private enum WaveShape { Sine, SquareSoft, Harmonic }
+
+    private readonly record struct ToneSpec(
+        double StartFreqHz,
+        double EndFreqHz,
+        double DurationSec,
+        WaveShape Shape = WaveShape.Sine,
+        double Gain = 0.35);
+
     private static AudioStreamWav SynthesizeTone(AudioCueKind kind)
     {
-        var (freq, durSec) = ToneSpecFor(kind);
-        var sampleCount = (int)(SampleRate * durSec);
+        var spec = ToneSpecFor(kind);
+        var sampleCount = Math.Max(1, (int)(SampleRate * spec.DurationSec));
         var data = new byte[sampleCount * 2];
 
+        var phase = 0.0;
         for (var i = 0; i < sampleCount; i++)
         {
-            var t = (double)i / SampleRate;
-            var env = Math.Max(0.0, 1.0 - (double)i / sampleCount);
-            var sample = Math.Sin(2.0 * Math.PI * freq * t) * env * 0.35;
-            var pcm = (short)(sample * short.MaxValue);
+            var progress = (double)i / sampleCount;
+            var freq = spec.StartFreqHz + (spec.EndFreqHz - spec.StartFreqHz) * progress;
+            phase += 2.0 * Math.PI * freq / SampleRate;
+            var env = Math.Max(0.0, 1.0 - progress);
+
+            var raw = spec.Shape switch
+            {
+                WaveShape.SquareSoft => Math.Tanh(2.4 * Math.Sin(phase)),
+                WaveShape.Harmonic => Math.Sin(phase) * 0.65 + Math.Sin(phase * 1.5) * 0.35,
+                _ => Math.Sin(phase),
+            };
+
+            var sample = raw * env * spec.Gain;
+            var pcm = (short)(Math.Clamp(sample, -1.0, 1.0) * short.MaxValue);
             data[i * 2] = (byte)(pcm & 0xFF);
             data[i * 2 + 1] = (byte)((pcm >> 8) & 0xFF);
         }
@@ -132,16 +152,63 @@ public partial class AudioPlayerService : Node
         };
     }
 
-    private static (double FreqHz, double DurationSec) ToneSpecFor(AudioCueKind kind) => kind switch
+    private static ToneSpec ToneSpecFor(AudioCueKind kind) => kind switch
     {
-        AudioCueKind.CorrectDecision or AudioCueKind.ComboBuild => (660, 0.14),
-        AudioCueKind.WrongRealInstruction or AudioCueKind.WrongFakeInstructionFull or AudioCueKind.TimerExpiry => (170, 0.24),
-        AudioCueKind.WrongFakeInstructionSoftened => (260, 0.16),
-        AudioCueKind.TimerWarning20 => (520, 0.08),
-        AudioCueKind.TimerCritical10 => (880, 0.10),
-        AudioCueKind.IdentifierInverted => (310, 0.22),
-        AudioCueKind.ActivationWindowOpen => (740, 0.10),
-        AudioCueKind.ActivationWindowClose => (420, 0.07),
-        _ => (440, 0.09),
+        // Instruction & Turn
+        AudioCueKind.InstructionAppear => new(480, 560, 0.07, WaveShape.Sine, 0.25),
+        AudioCueKind.TurnBegin => new(330, 390, 0.06, WaveShape.Sine, 0.22),
+
+        // Decisions
+        AudioCueKind.CorrectDecision => new(523, 784, 0.14, WaveShape.Harmonic, 0.34),
+        AudioCueKind.ComboBuild => new(659, 988, 0.14, WaveShape.Harmonic, 0.32),
+        AudioCueKind.WrongRealInstruction => new(190, 110, 0.26, WaveShape.SquareSoft, 0.38),
+        AudioCueKind.WrongFakeInstructionFull => new(210, 95, 0.28, WaveShape.SquareSoft, 0.38),
+        AudioCueKind.WrongFakeInstructionSoftened => new(275, 220, 0.15, WaveShape.Sine, 0.28),
+        AudioCueKind.TimerExpiry => new(165, 82, 0.30, WaveShape.SquareSoft, 0.36),
+
+        // Timer
+        AudioCueKind.TimerTick => new(940, 760, 0.028, WaveShape.Sine, 0.18),
+        AudioCueKind.TimerWarning20 => new(520, 620, 0.09, WaveShape.SquareSoft, 0.28),
+        AudioCueKind.TimerCritical10 => new(880, 1046, 0.11, WaveShape.SquareSoft, 0.34),
+
+        // Card Acquisition & Shop
+        AudioCueKind.RewardComboMilestone => new(587, 880, 0.22, WaveShape.Harmonic, 0.36),
+        AudioCueKind.RewardLevelCompletion => new(523, 1046, 0.28, WaveShape.Harmonic, 0.38),
+        AudioCueKind.RewardRandomDrop => new(660, 990, 0.18, WaveShape.Harmonic, 0.34),
+        AudioCueKind.ShopPurchase => new(784, 1175, 0.14, WaveShape.Harmonic, 0.32),
+
+        // Auto Cards
+        AudioCueKind.CardJoker => new(587, 880, 0.20, WaveShape.Harmonic, 0.36),
+        AudioCueKind.CardShield => new(392, 587, 0.19, WaveShape.Harmonic, 0.36),
+
+        // Manual Cards
+        AudioCueKind.CardFreeze => new(1046, 523, 0.24, WaveShape.Harmonic, 0.34),
+        AudioCueKind.CardChaos => new(280, 640, 0.22, WaveShape.SquareSoft, 0.32),
+        AudioCueKind.CardMirror => new(622, 933, 0.18, WaveShape.Harmonic, 0.32),
+        AudioCueKind.CardEcho => new(440, 880, 0.22, WaveShape.Harmonic, 0.32),
+        AudioCueKind.CardTimeWarp => new(350, 1200, 0.20, WaveShape.Sine, 0.34),
+        AudioCueKind.CardRuleBomb => new(180, 65, 0.26, WaveShape.SquareSoft, 0.40),
+
+        // Window & Deck
+        AudioCueKind.ActivationWindowOpen => new(680, 820, 0.10, WaveShape.Harmonic, 0.28),
+        AudioCueKind.ActivationWindowClose => new(460, 340, 0.08, WaveShape.Sine, 0.24),
+        AudioCueKind.CardAddedToCollection => new(554, 830, 0.15, WaveShape.Harmonic, 0.30),
+        AudioCueKind.DeckSelectionConfirmed => new(440, 660, 0.11, WaveShape.Harmonic, 0.28),
+        AudioCueKind.CardConsumed => new(520, 260, 0.10, WaveShape.Sine, 0.24),
+
+        // Modifier & Identifier
+        AudioCueKind.IdentifierActivated => new(494, 740, 0.14, WaveShape.Harmonic, 0.28),
+        AudioCueKind.IdentifierInverted => new(340, 230, 0.22, WaveShape.SquareSoft, 0.32),
+        AudioCueKind.ModifierEngineFired => new(415, 554, 0.11, WaveShape.SquareSoft, 0.26),
+        AudioCueKind.IgnoreActivated => new(370, 294, 0.12, WaveShape.Sine, 0.24),
+
+        // Streaming & Progression
+        AudioCueKind.StreamingActivated => new(330, 660, 0.18, WaveShape.SquareSoft, 0.30),
+        AudioCueKind.StreamingSpeedIncreased => new(440, 880, 0.16, WaveShape.SquareSoft, 0.32),
+        AudioCueKind.DifficultySelected => new(494, 659, 0.10, WaveShape.Harmonic, 0.28),
+        AudioCueKind.DifficultyPenaltyTone => new(140, 105, 0.14, WaveShape.SquareSoft, 0.24),
+        AudioCueKind.BossRoundWarning => new(220, 147, 0.30, WaveShape.SquareSoft, 0.38),
+        AudioCueKind.BossRoundStart => new(165, 330, 0.34, WaveShape.Harmonic, 0.40),
+        _ => new(440, 440, 0.09),
     };
 }

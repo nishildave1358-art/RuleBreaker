@@ -107,4 +107,23 @@ public class AudioDirectorTests
             Assert.Contains(cues, c => c.Kind == AudioCueKind.CardChaos);
         }
     }
+
+    [Fact]
+    public void TimerTick_EmitsOncePerElapsedSecondBoundary()
+    {
+        var director = new AudioDirector();
+        var session = new GameSession(SessionConfig.ForMode(GameMode.Classic, Difficulty.Medium));
+        session.ShowInstruction(new Instruction("ACT_CLICK", RuleCategory.Action, "Click", new Directive(CoinAction.Click)));
+        session.OpenResponseWindow(); // 5.0s
+
+        // Initial check at start of turn initializes tick state without emitting.
+        director.OnTimerUpdated(session);
+        Assert.DoesNotContain(director.ReadCues(), c => c.Kind == AudioCueKind.TimerTick);
+
+        // Crossing 5s -> 4s boundary emits one TimerTick.
+        session.Advance(1.1);
+        director.OnTimerUpdated(session);
+        director.OnTimerUpdated(session); // same second bucket must not duplicate
+        Assert.Single(director.ReadCues(), c => c.Kind == AudioCueKind.TimerTick);
+    }
 }

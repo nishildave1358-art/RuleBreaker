@@ -15,6 +15,8 @@ public sealed class AudioDirector
     private readonly List<AudioCue> _queue = [];
     private int _warnedTurn;
     private int _criticalTurn;
+    private int _lastTickTurn;
+    private int _lastTickSecond;
     private StreamingSpeed? _lastSpeed;
     private bool _wasWindowOpen;
 
@@ -65,6 +67,18 @@ public sealed class AudioDirector
         if (session.Phase != TurnPhase.ResponseWindow) return;
 
         var timer = session.Timer;
+        var currentSecond = (int)Math.Ceiling(timer.RemainingSeconds);
+        if (_lastTickTurn != session.TurnNumber)
+        {
+            _lastTickTurn = session.TurnNumber;
+            _lastTickSecond = currentSecond;
+        }
+        else if (currentSecond < _lastTickSecond && currentSecond > 0)
+        {
+            _lastTickSecond = currentSecond;
+            Emit(AudioCueKind.TimerTick, pitchScale: 1.0 + (1.0 - timer.FractionRemaining) * 0.18, volumeDb: -6.0);
+        }
+
         if (timer.IsCritical && _criticalTurn != session.TurnNumber)
         {
             _criticalTurn = session.TurnNumber;
