@@ -29,6 +29,8 @@ public partial class HudView : CanvasLayer
 
     private ProgressBar _timerBar = null!;
     private StyleBoxFlat _timerFill = null!;
+    private PanelContainer _screenTextPanel = null!;
+    private Label _screenTextLabel = null!;
     private PanelContainer _tooltipPanel = null!;
     private Label _tooltipLabel = null!;
 
@@ -90,6 +92,7 @@ public partial class HudView : CanvasLayer
 
         RenderLeftPanel(snapshot.ActiveRulesPanel);
         CardView.Render(snapshot.CurrentCard);
+        RenderScreenText(snapshot.ScreenText);
         RenderTimer(snapshot.Timer);
         RenderTooltip(snapshot.PenaltyTooltip);
         RenderLoadout(snapshot.LoadoutSlots);
@@ -181,6 +184,15 @@ public partial class HudView : CanvasLayer
         CardView = new InstructionCardView();
         CardView.HoverChanged += hovered => _cardHovered = hovered;
         cardHolder.AddChild(CardView);
+
+        _screenTextPanel = MakePanel(260);
+        _screenTextPanel.Visible = false;
+        _screenTextLabel = MakeLabel(20, GameTheme.Amber);
+        _screenTextLabel.HorizontalAlignment = HorizontalAlignment.Center;
+        _screenTextPanel.AddChild(_screenTextLabel);
+        var screenTextHolder = new CenterContainer();
+        screenTextHolder.AddChild(_screenTextPanel);
+        centerBox.AddChild(screenTextHolder);
 
         _tooltipPanel = MakePanel(420);
         _tooltipPanel.Visible = false;
@@ -317,6 +329,14 @@ public partial class HudView : CanvasLayer
         _timerBar.Value = timer.FractionRemaining;
         _timerBar.CustomMinimumSize = new Vector2(520, timer.IsBolder ? 26 : 18);
         _timerFill.BgColor = GameTheme.ToGodot(timer.BarColor);
+    }
+
+    private void RenderScreenText(string? screenText)
+    {
+        var hasText = !string.IsNullOrWhiteSpace(screenText);
+        _screenTextPanel.Visible = hasText;
+        if (hasText)
+            _screenTextLabel.Text = $"SCREEN: {screenText}";
     }
 
     private void RenderTooltip(PenaltyPreviewTooltip? tooltip)

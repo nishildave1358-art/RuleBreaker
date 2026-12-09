@@ -31,7 +31,8 @@ public sealed record PresentationSnapshot(
     bool IsRuleLogOpen,
     IReadOnlyList<ShortcutHint> ShortcutBar,
     bool IsRecapOpen = false,
-    LastTurnRecap? LastTurnRecap = null)
+    LastTurnRecap? LastTurnRecap = null,
+    string? ScreenText = null)
 {
     public static IReadOnlyList<ShortcutHint> DefaultShortcutBar { get; } = new[]
     {
@@ -102,6 +103,7 @@ public sealed record PresentationSnapshot(
             IsRuleLogOpen: isRuleLogOpen,
             ShortcutBar: DefaultShortcutBar,
             IsRecapOpen: isRecapOpen,
-            LastTurnRecap: lastTurnRecap);
+            LastTurnRecap: lastTurnRecap,
+            ScreenText: session.ScreenText);
     }
 }

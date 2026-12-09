@@ -234,6 +234,28 @@ public class PresentationLayerTests
         }
     }
 
+    [Fact]
+    public void PresentationSnapshot_ExposesAmbientScreenText_WhenPresent()
+    {
+        var session = new GameSession(SessionConfig.ForMode(GameMode.Classic, Difficulty.Medium));
+        var controller = new GamePresentationController(session);
+
+        session.ShowInstruction(
+            new Instruction("ACT_CLICK", RuleCategory.Action, "Click The Coin", new Directive(CoinAction.Click)),
+            screenText: "BLUE");
+        Assert.Equal("BLUE", controller.Snapshot.ScreenText);
+
+        session.OpenResponseWindow();
+        session.ConfirmNoInput();
+        session.ResolveEvaluation();
+        session.ResolveAutoCardCheck();
+        session.CloseActivationWindow();
+
+        session.ShowInstruction(
+            new Instruction("ACT_HOLD", RuleCategory.Action, "Hold The Coin", new Directive(CoinAction.Hold)));
+        Assert.Null(controller.Snapshot.ScreenText);
+    }
+
     private static void AssertInRange(string colorName, ColorRgb rgb)
     {
         var spec = ThemeColors.GetByName(colorName);
