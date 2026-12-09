@@ -29,6 +29,8 @@ public partial class MetaMenuView : CanvasLayer
     public event Action? ResumeRequested;
     public event Action? MainMenuRequested;
     public event Action<string>? SettingToggled;
+    public event Action<CardDefinition>? RewardCardChosen;
+    public event Action<string?>? EchoTargetChosen;
 
     public override void _Ready()
     {
@@ -168,16 +170,69 @@ public partial class MetaMenuView : CanvasLayer
         AddActionButton("MAIN MENU", () => MainMenuRequested?.Invoke());
     }
 
-    public void ShowGameOver(int finalScore, int turnsSurvived, bool cleared)
+    public void ShowGameOver(int finalScore, int turnsSurvived, bool cleared, CardReward? pendingChoice = null, int currencyAwarded = 0)
     {
         _panel.Visible = true;
         ClearContent();
         _title.Text = cleared ? "LEVEL COMPLETE!" : "GAME OVER";
         _title.AddThemeColorOverride("font_color", cleared ? GameTheme.Gold : GameTheme.BrightRed);
-        _subtitle.Text = $"Final Score: {finalScore}   ·   Turns Survived: {turnsSurvived}";
+        _subtitle.Text = $"Final Score: {finalScore}   ·   Turns Survived: {turnsSurvived}" +
+            (currencyAwarded > 0 ? $"   ·   +{currencyAwarded} Currency" : string.Empty);
+
+        if (pendingChoice is { IsChoice: true })
+        {
+            _content.AddChild(MakeLabel(16, GameTheme.Gold, "CHOOSE YOUR REWARD CARD:"));
+            foreach (var card in pendingChoice.Offered)
+            {
+                var picked = card;
+                AddActionButton(
+                    $"PICK: {card.Name} [{card.Rarity} · {card.Activation}] — {card.Description}",
+                    () => RewardCardChosen?.Invoke(picked),
+                    GameTheme.Gold);
+            }
+            return;
+        }
 
         AddActionButton("PLAY AGAIN [ENTER]", () => RestartRequested?.Invoke(), GameTheme.Gold);
         AddActionButton("MAIN MENU", () => MainMenuRequested?.Invoke());
+    }
+
+    public void ShowMilestoneChoice(CardReward reward)
+    {
+        _panel.Visible = true;
+        ClearContent();
+        _title.AddThemeColorOverride("font_color", GameTheme.Gold);
+        _title.Text = "30+ COMBO MILESTONE!";
+        _subtitle.Text = "Pick one Rare card to add to your permanent collection:";
+
+        foreach (var card in reward.Offered)
+        {
+            var picked = card;
+            AddActionButton(
+                $"PICK: {card.Name} [{card.Activation}] — {card.Description}",
+                () => RewardCardChosen?.Invoke(picked),
+                GameTheme.Gold);
+        }
+    }
+
+    public void ShowEchoPicker(IReadOnlyList<ActiveRule> expiredRules)
+    {
+        _panel.Visible = true;
+        ClearContent();
+        _title.AddThemeColorOverride("font_color", GameTheme.Purple);
+        _title.Text = "ECHO: RESURRECT AN EXPIRED RULE";
+        _subtitle.Text = "Choose one expired rule to bring back with a fresh duration:";
+
+        foreach (var rule in expiredRules.GroupBy(r => r.Instruction.RuleId, StringComparer.OrdinalIgnoreCase).Select(g => g.Last()))
+        {
+            var id = rule.Instruction.RuleId;
+            AddActionButton(
+                $"{rule.Instruction.Text} ({rule.Instruction.Category})",
+                () => EchoTargetChosen?.Invoke(id),
+                GameTheme.Amber);
+        }
+
+        AddActionButton("CANCEL (DO NOT CONSUME ECHO)", () => EchoTargetChosen?.Invoke(null), GameTheme.MutedGrey);
     }
 
     // ── Meta Screens ────────────────────────────────────────────────────────────

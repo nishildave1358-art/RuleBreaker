@@ -37,6 +37,8 @@ public partial class HudView : CanvasLayer
 
     private Label _activationIndicatorLabel = null!;
     private Label _shortcutBarLabel = null!;
+    private Label _toastLabel = null!;
+    private float _toastTimer;
     private PanelContainer _ruleLogOverlay = null!;
     private Label _ruleLogBody = null!;
     private bool _cardHovered;
@@ -224,6 +226,27 @@ public partial class HudView : CanvasLayer
         _comboLabel.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         _comboLabel.VerticalAlignment = VerticalAlignment.Bottom;
         rightBox.AddChild(_comboLabel);
+
+        _toastLabel = MakeLabel(14, GameTheme.Gold);
+        _toastLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _toastLabel.Visible = false;
+        rightBox.AddChild(_toastLabel);
+    }
+
+    public void ShowToast(string message, float durationSec = 2.8f)
+    {
+        _toastLabel.Text = message;
+        _toastLabel.Visible = true;
+        _toastTimer = durationSec;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_toastTimer > 0f)
+        {
+            _toastTimer = Math.Max(0f, _toastTimer - (float)delta);
+            if (_toastTimer <= 0f) _toastLabel.Visible = false;
+        }
     }
 
     private void BuildBottomBar(VBoxContainer outer)
